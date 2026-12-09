@@ -45,76 +45,44 @@ find_package(cv_bridge REQUIRED)
 find_package(OpenCV REQUIRED)
 find_package(yolo_onnxruntime_vendor REQUIRED)
 
-# Detect a usable TensorRT provider in the selected ORT prefix. ORT 1.6
-# defines OrtSessionOptionsAppendExecutionProvider_Tensorrt in
-# libonnxruntime.so and exports it through the version script only when
-# built with USE_TENSORRT, so the header is needed to compile and
-# lib/libonnxruntime_providers_tensorrt.so is needed because ORT loads the
-# provider at runtime. A header alone (the source build script copies it
-# only for USE_TENSORRT builds) is not enough. Do not use __has_include: a
-# system ORT install under /usr/include can mix header generations. The stub
-# test target overrides this to 1 for its compile check. The macro is only
-# meaningful together with YOLO_ORT_LEGACY (ORT_API_VERSION < 12).
-set(YOLO_ORT_LEGACY_HAS_TENSORRT 0)
-foreach(_ort_include IN LISTS yolo_onnxruntime_vendor_INCLUDE_DIRS)
-  get_filename_component(_ort_prefix "${_ort_include}/.." ABSOLUTE)
-  if(EXISTS "${_ort_include}/tensorrt_provider_factory.h" AND
-     EXISTS "${_ort_prefix}/lib/libonnxruntime_providers_tensorrt.so")
-    set(YOLO_ORT_LEGACY_HAS_TENSORRT 1)
-  endif()
-endforeach()
-if(YOLO_ORT_LEGACY_HAS_TENSORRT)
-  # add_definitions for CMake 3.10 (Ubuntu 18.04); add_compile_definitions
-  # needs 3.12.
-  add_definitions(-DYOLO_ORT_LEGACY_HAS_TENSORRT=1)
-endif()
+include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/yolo_ort.cmake")
 
-# Detect CoreML EP availability. A header alone is not enough: the prebuilt
-# Linux ONNX Runtime tarballs ship the CoreML header even though the EP is not
-# built, which would cause a link failure. Check the selected library for the
-# provider-factory symbol instead.
-set(YOLO_ORT_HAS_COREML 0)
-set(_yolo_ort_library "")
-if(TARGET onnxruntime::onnxruntime)
-  get_target_property(_yolo_ort_library onnxruntime::onnxruntime
-                      IMPORTED_LOCATION)
-  if(NOT _yolo_ort_library)
-    get_target_property(_yolo_ort_library onnxruntime::onnxruntime
-                        IMPORTED_LOCATION_RELEASE)
-  endif()
-endif()
-if(NOT _yolo_ort_library)
-  get_filename_component(_yolo_ort_prefix
-                         "${yolo_onnxruntime_vendor_DIR}/../../.." ABSOLUTE)
-  if(EXISTS "${_yolo_ort_prefix}/lib/libonnxruntime.dylib")
-    set(_yolo_ort_library "${_yolo_ort_prefix}/lib/libonnxruntime.dylib")
-  elseif(EXISTS "${_yolo_ort_prefix}/lib/libonnxruntime.so")
-    set(_yolo_ort_library "${_yolo_ort_prefix}/lib/libonnxruntime.so")
-  endif()
-endif()
-find_program(_yolo_ort_nm NAMES nm)
-if(_yolo_ort_library AND _yolo_ort_nm)
-  if(APPLE)
-    execute_process(COMMAND "${_yolo_ort_nm}" -gU "${_yolo_ort_library}"
-                    OUTPUT_VARIABLE _yolo_ort_symbols ERROR_QUIET)
-  else()
-    execute_process(COMMAND "${_yolo_ort_nm}" -D "${_yolo_ort_library}"
-                    OUTPUT_VARIABLE _yolo_ort_symbols ERROR_QUIET)
-  endif()
-  if(_yolo_ort_symbols MATCHES "OrtSessionOptionsAppendExecutionProvider_CoreML")
-    set(YOLO_ORT_HAS_COREML 1)
-  endif()
-endif()
+# Resolve the ONNX Runtime library selected by the vendor package once; it is
+# both the probe target and the library the package links against.
+yolo_ort_resolve_library(_yolo_ort_library)
+
+# CoreML is appended through a standalone factory symbol that only links when
+# the selected ONNX Runtime was built with the provider. The generic
+# provider-option API that would avoid the symbol exists from ONNX Runtime
+# 1.21; the vendor default is 1.20, so keep the legacy call and probe it.
+yolo_ort_has_symbol(YOLO_ORT_HAS_COREML
+                    OrtSessionOptionsAppendExecutionProvider_CoreML
+                    "${_yolo_ort_library}")
 if(YOLO_ORT_HAS_COREML)
   # add_definitions for CMake 3.10 (Ubuntu 18.04); add_compile_definitions
   # needs 3.12.
   add_definitions(-DYOLO_ORT_HAS_COREML=1)
+  message(STATUS "ONNX Runtime CoreML execution provider detected")
 endif()
 
-# ament's export-libraries helper uses a cached `_lib` variable and can miss
-# the library (or return a stale path) after switching ONNXRUNTIME_ROOT
-# (e.g. CPU -> CoreML). Replace any exported ONNX Runtime entry with the
-# resolved path so the selected library is the one linked.
+# ONNX Runtime 1.6 exports the TensorRT factory symbol only in TensorRT builds,
+# the header is copied only for them, and the provider .so is dlopen-ed at run
+# time, so all three must be present. Only meaningful together with
+# YOLO_ORT_LEGACY (ORT_API_VERSION < 12); the stub test target forces it to 1
+# for its compile check.
+set(YOLO_ORT_LEGACY_HAS_TENSORRT 0)
+yolo_ort_has_header(_yolo_ort_has_trt_header tensorrt_provider_factory.h)
+yolo_ort_has_provider_library(_yolo_ort_has_trt_lib tensorrt
+                              "${_yolo_ort_library}")
+if(_yolo_ort_has_trt_header AND _yolo_ort_has_trt_lib)
+  set(YOLO_ORT_LEGACY_HAS_TENSORRT 1)
+  add_definitions(-DYOLO_ORT_LEGACY_HAS_TENSORRT=1)
+  message(STATUS "ONNX Runtime 1.6 TensorRT execution provider detected")
+endif()
+
+# ament's export-libraries helper uses a cached `_lib` variable and can miss the
+# library (or return a stale path) after switching ONNXRUNTIME_ROOT; link the
+# resolved path instead.
 if(_yolo_ort_library)
   set(_yolo_ort_link_libs "")
   foreach(_lib IN LISTS yolo_onnxruntime_vendor_LIBRARIES)
