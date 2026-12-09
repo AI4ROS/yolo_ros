@@ -43,20 +43,37 @@
 #define YOLO_ORT_LEGACY 0
 #endif
 
-// YOLO_ORT_LEGACY_HAS_TENSORRT is set by yolo_ros/CMakeLists.txt from the
-// selected ORT prefix. Do not use __has_include: a system ORT install under
-// /usr/include can otherwise mix header generations.
+// YOLO_ORT_LEGACY_HAS_TENSORRT is set by yolo_ros/cmake/yolo_ort.cmake from the
+// selected ORT prefix: the factory symbol and the provider library only exist
+// in ONNX Runtime 1.6 TensorRT builds, and the header is copied only for them.
+// The __has_include chain also finds source-tree and conda layouts; without it
+// a system ORT install under /usr/include could mix header generations.
 #ifndef YOLO_ORT_LEGACY_HAS_TENSORRT
 #define YOLO_ORT_LEGACY_HAS_TENSORRT 0
 #endif
 #if YOLO_ORT_LEGACY && YOLO_ORT_LEGACY_HAS_TENSORRT
+#if defined(__has_include)
+#if __has_include("tensorrt_provider_factory.h")
+#include "tensorrt_provider_factory.h"
+#elif __has_include("onnxruntime/tensorrt_provider_factory.h")
+#include "onnxruntime/tensorrt_provider_factory.h"
+#elif __has_include(                                                           \
+    "onnxruntime/core/providers/tensorrt/tensorrt_provider_factory.h")
+#include "onnxruntime/core/providers/tensorrt/tensorrt_provider_factory.h"
+#else
+#error                                                                         \
+    "YOLO_ORT_LEGACY_HAS_TENSORRT is set but tensorrt_provider_factory.h was not found"
+#endif
+#else
 #include "tensorrt_provider_factory.h"
 #endif
+#endif
 
-// YOLO_ORT_HAS_COREML is set by yolo_ros/CMakeLists.txt when the selected ORT
-// prefix provides the CoreML provider factory header. The source-build script
-// copies it into the flat include directory only for --ep coreml; conda-forge's
-// onnxruntime-cpp installs it under include/onnxruntime/.
+// YOLO_ORT_HAS_COREML is set by yolo_ros/cmake/yolo_ort.cmake when the selected
+// ONNX Runtime exports the CoreML factory symbol. Prebuilt Linux packages ship
+// neither header nor symbol; the macOS package ships both (its packaging copies
+// the header for .dylib artifacts). Source builds with --ep coreml and
+// conda/system installs may place it under include/onnxruntime/.
 #ifndef YOLO_ORT_HAS_COREML
 #define YOLO_ORT_HAS_COREML 0
 #endif
@@ -66,7 +83,8 @@
 #include "coreml_provider_factory.h"
 #elif __has_include("onnxruntime/coreml_provider_factory.h")
 #include "onnxruntime/coreml_provider_factory.h"
-#elif __has_include("onnxruntime/core/providers/coreml/coreml_provider_factory.h")
+#elif __has_include(                                                           \
+    "onnxruntime/core/providers/coreml/coreml_provider_factory.h")
 #include "onnxruntime/core/providers/coreml/coreml_provider_factory.h"
 #else
 #error "YOLO_ORT_HAS_COREML is set but coreml_provider_factory.h was not found"
