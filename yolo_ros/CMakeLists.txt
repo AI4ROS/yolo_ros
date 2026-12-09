@@ -332,6 +332,11 @@ install(DIRECTORY conf
 if(BUILD_TESTING)
   find_package(ament_cmake_gtest REQUIRED)
 
+  # Pure probe logic of cmake/yolo_ort.cmake; needs no ONNX Runtime.
+  add_test(NAME test_yolo_ort
+    COMMAND ${CMAKE_COMMAND} -P
+            "${CMAKE_CURRENT_SOURCE_DIR}/test/cmake/test_yolo_ort.cmake")
+
   ament_add_gtest(test_blackboard
     test/test_blackboard.cpp
   )
