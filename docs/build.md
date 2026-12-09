@@ -194,7 +194,7 @@ CUDA 10 is the legacy path: ONNX Runtime 1.6.0 with CUDA + TensorRT 7.1 on aarch
 
 ## Custom ONNX Runtime
 
-`yolo_onnxruntime_vendor/scripts/build_ort_from_source.sh` builds ONNX Runtime from source on x86_64 or aarch64 and packages it in the flat `lib/` + `include/` layout the vendor expects. Select the execution provider with `--ep` (`cpu`; `cuda`, which also builds TensorRT against the host's TensorRT version — JetPack 4's 7.1 for ONNX Runtime 1.6 on aarch64, the TensorRT 10 prebuilts for 1.18+ — unless `--no-tensorrt` is passed; `qnn`, the Hexagon NPU provider; or `coreml`, the Apple CoreML provider, macOS only): CPU/CUDA/TensorRT are also available as prebuilt tarballs, while the QNN and CoreML execution providers require this source build (or, for CoreML, the conda-forge `onnxruntime-cpp` package). Then point the colcon build at the resulting prefix with `-DONNXRUNTIME_ROOT=<prefix>` — it takes precedence over the prebuilt download. The node still selects CPU/CUDA/TensorRT/QNN/CoreML at run time via the `provider` parameter (see [Parameters](../README.md#parameters)).
+`yolo_onnxruntime_vendor/scripts/build_ort_from_source.sh` builds ONNX Runtime from source on x86_64 or aarch64 and packages it in the flat `lib/` + `include/` layout the vendor expects. Select the execution provider with `--ep` (`cpu`; `cuda`, which also builds TensorRT against the host's TensorRT version — JetPack 4's 7.1 for ONNX Runtime 1.6 on aarch64, the TensorRT 10 prebuilts for 1.18+ — unless `--no-tensorrt` is passed; `qnn`, the Hexagon NPU provider; or `coreml`, the Apple CoreML provider, macOS only): CPU/CUDA/TensorRT and macOS CoreML are also available as prebuilt tarballs; QNN always requires this source build, and CoreML only needs it for a custom ONNX Runtime version or an offline install (the conda-forge `onnxruntime-cpp` package is another option). Then point the colcon build at the resulting prefix with `-DONNXRUNTIME_ROOT=<prefix>` — it takes precedence over the prebuilt download. The node still selects CPU/CUDA/TensorRT/QNN/CoreML at run time via the `provider` parameter (see [Parameters](../README.md#parameters)).
 
 ```shell
 # CPU build (x86_64 or aarch64); the prefix defaults to <package>/ort-<version>
@@ -243,7 +243,14 @@ For exporting the QNN model and running it with the VENTUNO Q preset, see the [Q
 
 ## CoreML (macOS) ONNX Runtime build
 
-The CoreML execution provider is **macOS-only** and is not in the Linux prebuilt tarballs. Build ONNX Runtime with `--ep coreml`:
+The CoreML execution provider is **macOS-only**. The official macOS ONNX Runtime tarballs (`onnxruntime-osx-arm64-<version>.tgz` and `onnxruntime-osx-x86_64-<version>.tgz`) already include it, and `yolo_onnxruntime_vendor` downloads the matching package automatically, so the normal macOS build needs no source build:
+
+```bash
+colcon build --symlink-install
+source install/setup.bash
+```
+
+Build from source only for a custom ONNX Runtime version or an offline install:
 
 ```bash
 # ONNX Runtime prefix (repository root)
@@ -263,8 +270,8 @@ Select it at run time with `provider: coreml` (optionally `device: coreml:0`; th
 Notes:
 
 - CoreML needs fixed shapes for many ops; models exported with dynamic input/batch axes may partition partially and fall back to CPU, so a speedup is not guaranteed.
-- The CoreML EP is built into the main `libonnxruntime.dylib`; there is no separate provider library to install.
-- The conda-forge `onnxruntime-cpp` package on macOS also exports the CoreML EP, so `pixi add onnxruntime-cpp` plus `-DAMENT_VENDOR_POLICY=NEVER_VENDOR` is an alternative to the source build.
+- The CoreML EP is built into the main `libonnxruntime.dylib`; there is no separate provider library to install. The prebuilt macOS package ships `coreml_provider_factory.h`, and `yolo_ros` checks the selected library for `OrtSessionOptionsAppendExecutionProvider_CoreML`, so the EP is enabled automatically.
+- The conda-forge `onnxruntime-cpp` package on macOS also exports the CoreML EP, so `pixi add onnxruntime-cpp` plus `-DAMENT_VENDOR_POLICY=NEVER_VENDOR` is another option if you prefer a system package.
 
 ## Source build knobs
 

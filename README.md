@@ -32,7 +32,7 @@ The pipeline is a pure **C++ / ONNX Runtime** implementation: there is no Python
 
 ## Installation
 
-The node builds as a standard ROS 2 `colcon` workspace. ONNX Runtime 1.20.0 is downloaded automatically by `yolo_onnxruntime_vendor` at configure time — the CPU tarball by default, the GPU tarball with `-DONNX_GPU=ON` — so the runtime is not something you install by hand. On macOS, build ONNX Runtime from source instead (the prebuilt tarballs are Linux-only): use `--ep cpu`, or `--ep coreml` for the CoreML execution provider (see the [build guide](docs/build.md#coreml-macos-onnx-runtime-build)).
+The node builds as a standard ROS 2 `colcon` workspace. ONNX Runtime 1.20.0 is downloaded automatically by `yolo_onnxruntime_vendor` at configure time — the Linux CPU tarball by default, the Linux GPU tarball with `-DONNX_GPU=ON`, and the macOS tarball on Apple hosts — so the runtime is not something you install by hand. The macOS package includes the CoreML execution provider, so no source build is needed: select it with `provider: coreml` (see [CoreML provider parameters](#coreml-provider-parameters-provider-coreml)). A source build with `--ep coreml` remains available for custom versions or offline installs (see the [build guide](docs/build.md#coreml-macos-onnx-runtime-build)).
 
 Prerequisites and checkout, common to every backend:
 
@@ -46,14 +46,23 @@ cd ~/ros2_ws
 rosdep install --from-paths src --ignore-src -r -y
 ```
 
-### CPU (x64 and aarch64)
+### CPU (x64, arm64 and aarch64)
 
 ```shell
 colcon build --symlink-install
 source install/setup.bash
 ```
 
-`yolo_onnxruntime_vendor` downloads the CPU ONNX Runtime for the host architecture (x86_64 or aarch64) and the node runs on the CPU execution provider — no CUDA or cuDNN required.
+`yolo_onnxruntime_vendor` downloads the prebuilt ONNX Runtime for the host (Linux x86_64/aarch64 or macOS arm64/x86_64) and the node runs on the CPU execution provider — no CUDA or cuDNN required.
+
+### CoreML (macOS)
+
+```shell
+colcon build --symlink-install
+source install/setup.bash
+```
+
+On macOS, `yolo_onnxruntime_vendor` downloads the official `onnxruntime-osx-<arch>` package, which includes the CoreML execution provider, so no source build is required. Select it at run time with `provider: coreml`; `auto` stays CUDA → CPU. See [CoreML provider parameters](#coreml-provider-parameters-provider-coreml) for the tuning flags, and the [build guide](docs/build.md#coreml-macos-onnx-runtime-build) if you need a custom version or an offline install.
 
 ### CUDA / TensorRT (x64)
 
@@ -408,7 +417,7 @@ The defaults target the VENTUNO Q, QCS8275 / HTP v75:
 
 ##### CoreML provider parameters (`provider: coreml`)
 
-CoreML is macOS-only and requires an ONNX Runtime build with the CoreML EP (`--ep coreml` in the [build guide](docs/build.md#coreml-macos-onnx-runtime-build)). The node selects CoreML only when it is compiled in and requested explicitly; `auto` remains CUDA → CPU. The CoreML EP ignores the `device` ordinal and uses the flags below.
+CoreML is macOS-only. The official macOS ONNX Runtime tarball downloaded by `yolo_onnxruntime_vendor` includes the CoreML EP, so no extra build step is needed; a source build with `--ep coreml` is only required for a custom ONNX Runtime version or an offline install (see the [build guide](docs/build.md#coreml-macos-onnx-runtime-build)). The node selects CoreML only when it is compiled in and requested explicitly; `auto` remains CUDA → CPU. The CoreML EP ignores the `device` ordinal and uses the flags below.
 
 | Parameter                            | CLI argument                          | Default | Description                                                                                                                   |
 | ------------------------------------ | ------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------- |

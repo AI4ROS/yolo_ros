@@ -34,24 +34,53 @@ set(ONNXRUNTIME_URL "" CACHE STRING
 if(ONNXRUNTIME_ROOT)
     # A locally built ONNX Runtime prefix (scripts/build_ort_from_source.sh), in the
     # flat lib/ + include/ layout. Takes precedence over the prebuilt download.
-    if(NOT EXISTS "${ONNXRUNTIME_ROOT}/lib/libonnxruntime.so")
+    if(APPLE)
+        set(_ort_local_library "lib/libonnxruntime.dylib")
+    else()
+        set(_ort_local_library "lib/libonnxruntime.so")
+    endif()
+    if(NOT EXISTS "${ONNXRUNTIME_ROOT}/${_ort_local_library}")
         message(FATAL_ERROR
-            "ONNXRUNTIME_ROOT='${ONNXRUNTIME_ROOT}' has no lib/libonnxruntime.so. "
+            "ONNXRUNTIME_ROOT='${ONNXRUNTIME_ROOT}' has no ${_ort_local_library}. "
             "Build it with scripts/build_ort_from_source.sh <version> first.")
     endif()
     set(ONNXRUNTIME_INSTALL_DIR "${ONNXRUNTIME_ROOT}")
     message(STATUS "Using locally built ONNX Runtime at ${ONNXRUNTIME_INSTALL_DIR}")
 else()
-    # Determine the architecture of the prebuilt tarball
-    if(CMAKE_SYSTEM_PROCESSOR STREQUAL "x86_64")
-        set(ARCHITECTURE "x64")
-    elseif(CMAKE_SYSTEM_PROCESSOR STREQUAL "aarch64")
-        set(ARCHITECTURE "aarch64")
+    # Determine the OS and architecture of the prebuilt tarball. Microsoft
+    # publishes Linux packages (onnxruntime-linux-<arch>) and macOS packages
+    # (onnxruntime-osx-<arch>); the macOS package includes the CoreML EP.
+    if(APPLE)
+        set(ORT_OS "osx")
+        if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(arm64|aarch64)$")
+            set(ARCHITECTURE "arm64")
+        elseif(CMAKE_SYSTEM_PROCESSOR STREQUAL "x86_64")
+            set(ARCHITECTURE "x86_64")
+        else()
+            message(FATAL_ERROR
+                "Unsupported macOS architecture: ${CMAKE_SYSTEM_PROCESSOR}")
+        endif()
     else()
-        message(FATAL_ERROR "Unsupported architecture: ${CMAKE_SYSTEM_PROCESSOR}")
+        set(ORT_OS "linux")
+        if(CMAKE_SYSTEM_PROCESSOR STREQUAL "x86_64")
+            set(ARCHITECTURE "x64")
+        elseif(CMAKE_SYSTEM_PROCESSOR STREQUAL "aarch64")
+            set(ARCHITECTURE "aarch64")
+        else()
+            message(FATAL_ERROR
+                "Unsupported architecture: ${CMAKE_SYSTEM_PROCESSOR}")
+        endif()
     endif()
 
-    if(ONNX_GPU)
+    if(ONNX_GPU AND APPLE)
+        message(STATUS
+            "ONNX_GPU is ignored on macOS: the prebuilt macOS package already "
+            "includes the CoreML execution provider.")
+        if(NOT ONNXRUNTIME_VERSION)
+            set(ONNXRUNTIME_VERSION "1.20.0")
+        endif()
+        set(ONNX_GPU_SUFFIX "")
+    elseif(ONNX_GPU)
         if(NOT ARCHITECTURE STREQUAL "x64")
             message(FATAL_ERROR
                 "Prebuilt GPU ONNX Runtime tarballs are x86_64-only. On "
@@ -170,8 +199,8 @@ else()
         set(ONNXRUNTIME_INSTALL_DIR "${CMAKE_BINARY_DIR}/${_ort_basename}")
         message(STATUS "Using ONNX Runtime tarball URL override: ${ONNXRUNTIME_URL}")
     else()
-        set(ONNXRUNTIME_URL "https://github.com/microsoft/onnxruntime/releases/download/v${ONNXRUNTIME_VERSION}/onnxruntime-linux-${ARCHITECTURE}${ONNX_GPU_SUFFIX}-${ONNXRUNTIME_VERSION}.tgz")
-        set(ONNXRUNTIME_INSTALL_DIR "${CMAKE_BINARY_DIR}/onnxruntime-linux-${ARCHITECTURE}${ONNX_GPU_SUFFIX}-${ONNXRUNTIME_VERSION}")
+        set(ONNXRUNTIME_URL "https://github.com/microsoft/onnxruntime/releases/download/v${ONNXRUNTIME_VERSION}/onnxruntime-${ORT_OS}-${ARCHITECTURE}${ONNX_GPU_SUFFIX}-${ONNXRUNTIME_VERSION}.tgz")
+        set(ONNXRUNTIME_INSTALL_DIR "${CMAKE_BINARY_DIR}/onnxruntime-${ORT_OS}-${ARCHITECTURE}${ONNX_GPU_SUFFIX}-${ONNXRUNTIME_VERSION}")
     endif()
 
     # Add a custom target to download and extract the prebuilt ONNX Runtime
@@ -185,7 +214,11 @@ else()
     # runs the download+extract commands when it is missing, so a clean rebuild
     # does not re-download the ~200 MB tarball every time.
     set(ONNXRUNTIME_TGZ "${CMAKE_BINARY_DIR}/onnxruntime.tgz")
-    set(ONNXRUNTIME_LIB "${ONNXRUNTIME_INSTALL_DIR}/lib/libonnxruntime.so")
+    if(APPLE)
+        set(ONNXRUNTIME_LIB "${ONNXRUNTIME_INSTALL_DIR}/lib/libonnxruntime.dylib")
+    else()
+        set(ONNXRUNTIME_LIB "${ONNXRUNTIME_INSTALL_DIR}/lib/libonnxruntime.so")
+    endif()
 
     add_custom_command(
         OUTPUT ${ONNXRUNTIME_LIB}
@@ -202,7 +235,8 @@ else()
 endif()
 
 # Install the ONNX Runtime library and include files
-install(DIRECTORY ${ONNXRUNTIME_INSTALL_DIR}/lib DESTINATION .)
+install(DIRECTORY ${ONNXRUNTIME_INSTALL_DIR}/lib DESTINATION .
+        PATTERN "*.dSYM" EXCLUDE)
 install(DIRECTORY ${ONNXRUNTIME_INSTALL_DIR}/include DESTINATION .)
 
 install(FILES
