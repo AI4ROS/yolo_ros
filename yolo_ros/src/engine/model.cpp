@@ -154,7 +154,8 @@ Model::Model(yolo_ros::yolo::utils::YoloParams params, const std::string &task)
   }
 
   if (requested != "auto" && requested != "cpu" && requested != "cuda" &&
-      requested != "tensorrt" && requested != "trt" && requested != "qnn") {
+      requested != "tensorrt" && requested != "trt" && requested != "qnn" &&
+      requested != "coreml") {
     YOLO_LOG_WARN("Unknown provider \"%s\"; using auto.",
                   params.provider.c_str());
     requested = "auto";
@@ -209,6 +210,14 @@ Model::Model(yolo_ros::yolo::utils::YoloParams params, const std::string &task)
     config.qnn_offload_graph_io_quantization =
         params.qnn_offload_graph_io_quantization;
     config.qnn_enable_htp_fp16_precision = params.qnn_enable_htp_fp16_precision;
+    config.coreml_use_cpu_only = params.coreml_use_cpu_only;
+    config.coreml_enable_on_subgraph = params.coreml_enable_on_subgraph;
+    config.coreml_only_enable_device_with_ane =
+        params.coreml_only_enable_device_with_ane;
+    config.coreml_only_allow_static_input_shapes =
+        params.coreml_only_allow_static_input_shapes;
+    config.coreml_create_mlprogram = params.coreml_create_mlprogram;
+    config.coreml_use_cpu_and_gpu = params.coreml_use_cpu_and_gpu;
 
     std::string session_model_path = model_path;
 

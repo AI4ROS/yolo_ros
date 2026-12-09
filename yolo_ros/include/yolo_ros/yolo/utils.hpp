@@ -142,10 +142,12 @@ struct YoloParams {
   bool force_download = false; // re-download even if cached
   /// @brief Execution provider preference: "auto" (CUDA -> CPU fallback chain),
   /// "qnn" (QNN -> CPU), "tensorrt"/"trt" (TensorRT -> CUDA -> CPU), "cuda"
-  /// (CUDA -> CPU), "cpu" (case-insensitive).
+  /// (CUDA -> CPU), "coreml" (CoreML -> CPU, macOS), "cpu"
+  /// (case-insensitive).
   std::string provider = "auto";
   /// @brief Execution device; its ordinal (e.g. "cuda:0", "trt:1", "1") is
-  /// passed as device_id to the CUDA and TensorRT execution providers.
+  /// passed as device_id to the CUDA and TensorRT execution providers. CoreML
+  /// ignores the ordinal and uses its own device-selection flags.
   std::string device;
   /// @brief Enable CUDA graph execution on the CUDA EP; only applied to models
   /// with a fixed batch axis. Unsupported sessions fall back to the plain
@@ -180,6 +182,19 @@ struct YoloParams {
   /// @brief QNN: context cache base directory (empty ->
   /// ~/.cache/yolo_ros/qnn_context).
   std::string qnn_context_cache_path;
+  /// @brief CoreML: use the CPU only (reference outputs, no GPU/ANE).
+  bool coreml_use_cpu_only = false;
+  /// @brief CoreML: enable the execution provider on subgraphs.
+  bool coreml_enable_on_subgraph = false;
+  /// @brief CoreML: only enable devices with an Apple Neural Engine.
+  bool coreml_only_enable_device_with_ane = false;
+  /// @brief CoreML: only take nodes with static input shapes.
+  bool coreml_only_allow_static_input_shapes = false;
+  /// @brief CoreML: create an MLProgram (Core ML 5+) instead of a
+  /// NeuralNetwork model.
+  bool coreml_create_mlprogram = true;
+  /// @brief CoreML: use CPU + GPU (exclude the Apple Neural Engine).
+  bool coreml_use_cpu_and_gpu = false;
   /// @brief Detection confidence threshold in [0, 1].
   float threshold;
   /// @brief IoU threshold for the C++ NMS.

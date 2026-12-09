@@ -53,7 +53,8 @@ ReIDEncoder::ReIDEncoder(const std::string &model_path,
   }
 
   if (requested != "auto" && requested != "cpu" && requested != "cuda" &&
-      requested != "tensorrt" && requested != "trt" && requested != "qnn") {
+      requested != "tensorrt" && requested != "trt" && requested != "qnn" &&
+      requested != "coreml") {
     YOLO_LOG_WARN("Unknown ReID provider \"%s\"; using auto.",
                   provider.c_str());
     requested = "auto";

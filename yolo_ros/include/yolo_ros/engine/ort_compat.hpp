@@ -53,6 +53,29 @@
 #include "tensorrt_provider_factory.h"
 #endif
 
+// YOLO_ORT_HAS_COREML is set by yolo_ros/CMakeLists.txt when the selected ORT
+// prefix provides the CoreML provider factory header. The source-build script
+// copies it into the flat include directory only for --ep coreml; conda-forge's
+// onnxruntime-cpp installs it under include/onnxruntime/.
+#ifndef YOLO_ORT_HAS_COREML
+#define YOLO_ORT_HAS_COREML 0
+#endif
+#if YOLO_ORT_HAS_COREML
+#if defined(__has_include)
+#if __has_include("coreml_provider_factory.h")
+#include "coreml_provider_factory.h"
+#elif __has_include("onnxruntime/coreml_provider_factory.h")
+#include "onnxruntime/coreml_provider_factory.h"
+#elif __has_include("onnxruntime/core/providers/coreml/coreml_provider_factory.h")
+#include "onnxruntime/core/providers/coreml/coreml_provider_factory.h"
+#else
+#error "YOLO_ORT_HAS_COREML is set but coreml_provider_factory.h was not found"
+#endif
+#else
+#include "coreml_provider_factory.h"
+#endif
+#endif
+
 namespace yolo_ros::engine::compat {
 
 /// @brief Input node names of a session, in session order.
@@ -278,6 +301,52 @@ inline void append_qnn_provider(Ort::SessionOptions &options,
   }
 
   options.AppendExecutionProvider("QNN", qnn_provider_options(config));
+#endif
+}
+
+/// @brief Append the CoreML execution provider. CoreML is macOS-only and the
+/// legacy ONNX Runtime 1.6 build has no CoreML provider, so this refuses there
+/// and the provider chain falls through to CPU.
+inline void append_coreml_provider(Ort::SessionOptions &options,
+                                   const ProviderConfig &config) {
+#if YOLO_ORT_LEGACY
+  (void)options;
+  (void)config;
+  throw std::runtime_error(
+      "CoreML requires ONNX Runtime >= 1.12; this build uses " +
+      version_string());
+#else
+#if YOLO_ORT_HAS_COREML
+  uint32_t flags = 0;
+
+  if (config.coreml_use_cpu_only) {
+    flags |= COREML_FLAG_USE_CPU_ONLY;
+  }
+  if (config.coreml_enable_on_subgraph) {
+    flags |= COREML_FLAG_ENABLE_ON_SUBGRAPH;
+  }
+  if (config.coreml_only_enable_device_with_ane) {
+    flags |= COREML_FLAG_ONLY_ENABLE_DEVICE_WITH_ANE;
+  }
+  if (config.coreml_only_allow_static_input_shapes) {
+    flags |= COREML_FLAG_ONLY_ALLOW_STATIC_INPUT_SHAPES;
+  }
+  if (config.coreml_create_mlprogram) {
+    flags |= COREML_FLAG_CREATE_MLPROGRAM;
+  }
+  if (config.coreml_use_cpu_and_gpu) {
+    flags |= COREML_FLAG_USE_CPU_AND_GPU;
+  }
+
+  Ort::ThrowOnError(OrtSessionOptionsAppendExecutionProvider_CoreML(
+      static_cast<OrtSessionOptions *>(options), flags));
+#else
+  (void)options;
+  (void)config;
+  throw std::runtime_error(
+      "This ONNX Runtime build has no CoreML execution provider; rebuild "
+      "with --ep coreml");
+#endif
 #endif
 }
 

@@ -63,6 +63,14 @@ void DetectionPlugin::declare_params(rclcpp_lifecycle::LifecycleNode &node,
   node.declare_parameter<bool>(prefix + "qnn.enable_htp_fp16_precision", false);
   node.declare_parameter<bool>(prefix + "qnn.context_cache_enable", true);
   node.declare_parameter<std::string>(prefix + "qnn.context_cache_path", "");
+  node.declare_parameter<bool>(prefix + "coreml.use_cpu_only", false);
+  node.declare_parameter<bool>(prefix + "coreml.enable_on_subgraph", false);
+  node.declare_parameter<bool>(prefix + "coreml.only_enable_device_with_ane",
+                               false);
+  node.declare_parameter<bool>(prefix + "coreml.only_allow_static_input_shapes",
+                               false);
+  node.declare_parameter<bool>(prefix + "coreml.create_mlprogram", true);
+  node.declare_parameter<bool>(prefix + "coreml.use_cpu_and_gpu", false);
   node.declare_parameter<float>(prefix + "inference.threshold", 0.7f);
   node.declare_parameter<float>(prefix + "inference.iou", 0.45f);
   node.declare_parameter<int>(prefix + "inference.max_det", 300);
@@ -110,6 +118,18 @@ void DetectionPlugin::get_params(const rclcpp_lifecycle::LifecycleNode &node,
                      this->yolo_params_.qnn_context_cache_enable);
   node.get_parameter(prefix + "qnn.context_cache_path",
                      this->yolo_params_.qnn_context_cache_path);
+  node.get_parameter(prefix + "coreml.use_cpu_only",
+                     this->yolo_params_.coreml_use_cpu_only);
+  node.get_parameter(prefix + "coreml.enable_on_subgraph",
+                     this->yolo_params_.coreml_enable_on_subgraph);
+  node.get_parameter(prefix + "coreml.only_enable_device_with_ane",
+                     this->yolo_params_.coreml_only_enable_device_with_ane);
+  node.get_parameter(prefix + "coreml.only_allow_static_input_shapes",
+                     this->yolo_params_.coreml_only_allow_static_input_shapes);
+  node.get_parameter(prefix + "coreml.create_mlprogram",
+                     this->yolo_params_.coreml_create_mlprogram);
+  node.get_parameter(prefix + "coreml.use_cpu_and_gpu",
+                     this->yolo_params_.coreml_use_cpu_and_gpu);
   node.get_parameter(prefix + "inference.threshold",
                      this->yolo_params_.threshold);
   node.get_parameter(prefix + "inference.iou", this->yolo_params_.iou);

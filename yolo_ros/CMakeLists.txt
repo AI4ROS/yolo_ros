@@ -69,6 +69,63 @@ if(YOLO_ORT_LEGACY_HAS_TENSORRT)
   add_definitions(-DYOLO_ORT_LEGACY_HAS_TENSORRT=1)
 endif()
 
+# Detect CoreML EP availability. A header alone is not enough: the prebuilt
+# Linux ONNX Runtime tarballs ship the CoreML header even though the EP is not
+# built, which would cause a link failure. Check the selected library for the
+# provider-factory symbol instead.
+set(YOLO_ORT_HAS_COREML 0)
+set(_yolo_ort_library "")
+if(TARGET onnxruntime::onnxruntime)
+  get_target_property(_yolo_ort_library onnxruntime::onnxruntime
+                      IMPORTED_LOCATION)
+  if(NOT _yolo_ort_library)
+    get_target_property(_yolo_ort_library onnxruntime::onnxruntime
+                        IMPORTED_LOCATION_RELEASE)
+  endif()
+endif()
+if(NOT _yolo_ort_library)
+  get_filename_component(_yolo_ort_prefix
+                         "${yolo_onnxruntime_vendor_DIR}/../../.." ABSOLUTE)
+  if(EXISTS "${_yolo_ort_prefix}/lib/libonnxruntime.dylib")
+    set(_yolo_ort_library "${_yolo_ort_prefix}/lib/libonnxruntime.dylib")
+  elseif(EXISTS "${_yolo_ort_prefix}/lib/libonnxruntime.so")
+    set(_yolo_ort_library "${_yolo_ort_prefix}/lib/libonnxruntime.so")
+  endif()
+endif()
+find_program(_yolo_ort_nm NAMES nm)
+if(_yolo_ort_library AND _yolo_ort_nm)
+  if(APPLE)
+    execute_process(COMMAND "${_yolo_ort_nm}" -gU "${_yolo_ort_library}"
+                    OUTPUT_VARIABLE _yolo_ort_symbols ERROR_QUIET)
+  else()
+    execute_process(COMMAND "${_yolo_ort_nm}" -D "${_yolo_ort_library}"
+                    OUTPUT_VARIABLE _yolo_ort_symbols ERROR_QUIET)
+  endif()
+  if(_yolo_ort_symbols MATCHES "OrtSessionOptionsAppendExecutionProvider_CoreML")
+    set(YOLO_ORT_HAS_COREML 1)
+  endif()
+endif()
+if(YOLO_ORT_HAS_COREML)
+  # add_definitions for CMake 3.10 (Ubuntu 18.04); add_compile_definitions
+  # needs 3.12.
+  add_definitions(-DYOLO_ORT_HAS_COREML=1)
+endif()
+
+# ament's export-libraries helper uses a cached `_lib` variable and can miss
+# the library (or return a stale path) after switching ONNXRUNTIME_ROOT
+# (e.g. CPU -> CoreML). Replace any exported ONNX Runtime entry with the
+# resolved path so the selected library is the one linked.
+if(_yolo_ort_library)
+  set(_yolo_ort_link_libs "")
+  foreach(_lib IN LISTS yolo_onnxruntime_vendor_LIBRARIES)
+    if(NOT _lib MATCHES "onnxruntime")
+      list(APPEND _yolo_ort_link_libs "${_lib}")
+    endif()
+  endforeach()
+  list(APPEND _yolo_ort_link_libs "${_yolo_ort_library}")
+  set(yolo_onnxruntime_vendor_LIBRARIES "${_yolo_ort_link_libs}")
+endif()
+
 find_package(yolo_hfhub_vendor REQUIRED)
 find_package(visualization_msgs REQUIRED)
 find_package(message_filters REQUIRED)
