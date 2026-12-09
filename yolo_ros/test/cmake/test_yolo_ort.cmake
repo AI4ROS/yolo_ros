@@ -30,3 +30,18 @@ if(no_lib)
 endif()
 
 message(STATUS "yolo_ort probe logic OK")
+
+# Configure-mode checks for the target/link-list paths, which cannot be
+# exercised in script mode.
+execute_process(
+  COMMAND ${CMAKE_COMMAND}
+          -S "${CMAKE_CURRENT_LIST_DIR}/resolve"
+          -B "${CMAKE_CURRENT_BINARY_DIR}/resolve-build"
+          -DYOLO_ORT_MODULE=${CMAKE_CURRENT_LIST_DIR}/../../cmake/yolo_ort.cmake
+  RESULT_VARIABLE _resolve_result
+  OUTPUT_VARIABLE _resolve_output
+  ERROR_VARIABLE _resolve_output
+)
+if(NOT _resolve_result EQUAL 0)
+  message(FATAL_ERROR "resolve/link checks failed: ${_resolve_output}")
+endif()

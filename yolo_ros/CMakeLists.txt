@@ -82,15 +82,11 @@ endif()
 
 # ament's export-libraries helper uses a cached `_lib` variable and can miss the
 # library (or return a stale path) after switching ONNXRUNTIME_ROOT; link the
-# resolved path instead.
+# resolved path instead. Imported targets are kept: their include directories and
+# link interface are what the conda/system package relies on.
 if(_yolo_ort_library)
-  set(_yolo_ort_link_libs "")
-  foreach(_lib IN LISTS yolo_onnxruntime_vendor_LIBRARIES)
-    if(NOT _lib MATCHES "onnxruntime")
-      list(APPEND _yolo_ort_link_libs "${_lib}")
-    endif()
-  endforeach()
-  list(APPEND _yolo_ort_link_libs "${_yolo_ort_library}")
+  yolo_ort_link_libraries(_yolo_ort_link_libs "${_yolo_ort_library}"
+                          "${yolo_onnxruntime_vendor_LIBRARIES}")
   set(yolo_onnxruntime_vendor_LIBRARIES "${_yolo_ort_link_libs}")
 endif()
 
