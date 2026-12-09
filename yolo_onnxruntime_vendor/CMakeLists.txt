@@ -195,7 +195,11 @@ else()
     endif()
 
     if(ONNXRUNTIME_URL)
-        get_filename_component(_ort_basename "${ONNXRUNTIME_URL}" NAME_WE)
+        # NAME_WE strips the longest extension, i.e. everything from the first
+        # '.' ("...-gpu-1.20.0.tgz" -> "...-gpu-1"), which no longer matches the
+        # tarball's top-level directory. Remove only the archive suffix instead.
+        get_filename_component(_ort_name "${ONNXRUNTIME_URL}" NAME)
+        string(REGEX REPLACE "\\.(tgz|tar\\.gz)$" "" _ort_basename "${_ort_name}")
         set(ONNXRUNTIME_INSTALL_DIR "${CMAKE_BINARY_DIR}/${_ort_basename}")
         message(STATUS "Using ONNX Runtime tarball URL override: ${ONNXRUNTIME_URL}")
     else()
