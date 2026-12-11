@@ -31,6 +31,7 @@
 #include <cstdint>
 #include <memory>
 #include <thread>
+#include <vector>
 
 #include <opencv2/imgcodecs.hpp>
 
@@ -411,10 +412,10 @@ TEST_F(DebugPluginTest, CompressedImageDecodesToAnnotatedDebugImage) {
   // The payload must decode to the annotated image the plugin published, not
   // to the untouched camera frame: compare against the raw debug image with a
   // small tolerance for JPEG loss and require the drawn box to be present.
-  // Lyrical's rosidl Buffer is not a cv::InputArray; copy into a vector.
-  const std::vector<std::uint8_t> jpeg(compressed->data.begin(),
-                                       compressed->data.end());
-  const cv::Mat decoded = cv::imdecode(jpeg, cv::IMREAD_COLOR);
+  const std::vector<std::uint8_t> encoded(compressed->data.data(),
+                                          compressed->data.data() +
+                                              compressed->data.size());
+  const cv::Mat decoded = cv::imdecode(encoded, cv::IMREAD_COLOR);
   ASSERT_FALSE(decoded.empty());
   ASSERT_EQ(decoded.cols, static_cast<int>(out->width));
   ASSERT_EQ(decoded.rows, static_cast<int>(out->height));
