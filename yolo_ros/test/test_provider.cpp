@@ -36,7 +36,8 @@ namespace yolo_ros::engine {
 namespace {
 
 const std::vector<Provider> kAll = {Provider::TensorRt, Provider::Cuda,
-                                    Provider::Qnn, Provider::Cpu};
+                                    Provider::CoreML, Provider::Qnn,
+                                    Provider::Cpu};
 
 TEST(ProviderChain, CpuOnly) {
   EXPECT_EQ(provider_chain("cpu", kAll),
@@ -67,16 +68,34 @@ TEST(ProviderChain, QnnFallsBackToCpuWhenUnavailable) {
             (std::vector<Provider>{Provider::Cpu}));
 }
 
-TEST(ProviderChain, AutoPrefersCuda) {
+TEST(ProviderChain, CoreMlFallsBackToCpu) {
+  EXPECT_EQ(provider_chain("coreml", kAll),
+            (std::vector<Provider>{Provider::CoreML, Provider::Cpu}));
+}
+
+TEST(ProviderChain, CoreMlFallsBackToCpuWhenUnavailable) {
+  EXPECT_EQ(provider_chain("coreml", {Provider::Cuda, Provider::Cpu}),
+            (std::vector<Provider>{Provider::Cpu}));
+}
+
+TEST(ProviderChain, AutoTriesCudaThenCoreMlThenCpu) {
   EXPECT_EQ(provider_chain("auto", kAll),
-            (std::vector<Provider>{Provider::Cuda, Provider::Cpu}));
+            (std::vector<Provider>{Provider::Cuda, Provider::CoreML,
+                                   Provider::Cpu}));
+}
+
+TEST(ProviderChain, AutoUsesCoreMlWhenCudaIsUnavailable) {
+  EXPECT_EQ(provider_chain("auto", {Provider::CoreML, Provider::Cpu}),
+            (std::vector<Provider>{Provider::CoreML, Provider::Cpu}));
 }
 
 TEST(ProviderChain, UnknownAndEmptyFallBackToAuto) {
   EXPECT_EQ(provider_chain("bogus", kAll),
-            (std::vector<Provider>{Provider::Cuda, Provider::Cpu}));
+            (std::vector<Provider>{Provider::Cuda, Provider::CoreML,
+                                   Provider::Cpu}));
   EXPECT_EQ(provider_chain("", kAll),
-            (std::vector<Provider>{Provider::Cuda, Provider::Cpu}));
+            (std::vector<Provider>{Provider::Cuda, Provider::CoreML,
+                                   Provider::Cpu}));
 }
 
 TEST(ProviderChain, CaseInsensitive) {
@@ -100,6 +119,7 @@ TEST(ProviderName, NamesAllProviders) {
   EXPECT_STREQ(provider_name(Provider::Cuda), "cuda");
   EXPECT_STREQ(provider_name(Provider::TensorRt), "tensorrt");
   EXPECT_STREQ(provider_name(Provider::Qnn), "qnn");
+  EXPECT_STREQ(provider_name(Provider::CoreML), "coreml");
 }
 
 TEST(ParseDeviceId, ParsesOrdinals) {
@@ -132,6 +152,8 @@ TEST(DeviceProviderName, MapsPrefixes) {
   EXPECT_STREQ(device_provider_name("tensorrt:2"), "tensorrt");
   EXPECT_STREQ(device_provider_name("qnn:0"), "qnn");
   EXPECT_STREQ(device_provider_name("QNN"), "qnn");
+  EXPECT_STREQ(device_provider_name("coreml:0"), "coreml");
+  EXPECT_STREQ(device_provider_name("CoreML"), "coreml");
   EXPECT_STREQ(device_provider_name("cpu"), "cpu");
   EXPECT_STREQ(device_provider_name("0"), "");
   EXPECT_STREQ(device_provider_name("1"), "");
@@ -404,6 +426,24 @@ TEST(QnnProviderOptions, EmptyBackendPathOmitsKey) {
   config.qnn_backend_path.clear();
   const auto options = qnn_provider_options(config);
   EXPECT_EQ(options.find("backend_path"), options.end());
+}
+
+TEST(BuildSessionOptions, CoreMlProviderWhenAvailableDoesNotThrow) {
+  // On a CoreML-enabled ONNX Runtime build the options must append cleanly;
+  // on builds without the EP the provider list has no CoreML and the test
+  // skips.
+  Ort::Env env(ORT_LOGGING_LEVEL_WARNING, "test_provider_coreml");
+  const std::vector<Provider> available = available_providers();
+  if (std::find(available.begin(), available.end(), Provider::CoreML) ==
+      available.end()) {
+    GTEST_SKIP() << "ONNX Runtime build has no CoreML execution provider";
+  }
+  ProviderConfig config;
+  config.n_threads = 1;
+  EXPECT_NO_THROW({
+    auto options = build_session_options(Provider::CoreML, config);
+    (void)options;
+  });
 }
 
 TEST(BuildSessionOptions, QnnProviderWhenAvailableDoesNotThrow) {

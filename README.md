@@ -32,7 +32,7 @@ The pipeline is a pure **C++ / ONNX Runtime** implementation: there is no Python
 
 ## Installation
 
-The node builds as a standard ROS 2 `colcon` workspace. ONNX Runtime 1.20.0 is downloaded automatically by `yolo_onnxruntime_vendor` at configure time — the CPU tarball by default, the GPU tarball with `-DONNX_GPU=ON` — so the runtime is not something you install by hand.
+The node builds as a standard ROS 2 `colcon` workspace. ONNX Runtime 1.20.0 is downloaded automatically by `yolo_onnxruntime_vendor` at configure time — the Linux CPU tarball by default, the Linux GPU tarball with `-DONNX_GPU=ON`, and the macOS tarball on Apple hosts — so the runtime is not something you install by hand. The macOS package includes the CoreML execution provider, so no source build is needed: select it with `provider: coreml` (see [CoreML provider parameters](#coreml-provider-parameters-provider-coreml)). A source build with `--ep coreml` remains available for custom versions or offline installs (see the [build guide](docs/build.md#coreml-macos-onnx-runtime-build)).
 
 Prerequisites and checkout, common to every backend:
 
@@ -46,14 +46,23 @@ cd ~/ros2_ws
 rosdep install --from-paths src --ignore-src -r -y
 ```
 
-### CPU (x64 and aarch64)
+### CPU (x64, arm64 and aarch64)
 
 ```shell
 colcon build --symlink-install
 source install/setup.bash
 ```
 
-`yolo_onnxruntime_vendor` downloads the CPU ONNX Runtime for the host architecture (x86_64 or aarch64) and the node runs on the CPU execution provider — no CUDA or cuDNN required.
+`yolo_onnxruntime_vendor` downloads the prebuilt ONNX Runtime for the host (Linux x86_64/aarch64 or macOS arm64/x86_64) and the node runs on the CPU execution provider — no CUDA or cuDNN required.
+
+### CoreML (macOS)
+
+```shell
+colcon build --symlink-install
+source install/setup.bash
+```
+
+On macOS, `yolo_onnxruntime_vendor` downloads the official `onnxruntime-osx-<arch>` package, which includes the CoreML execution provider, so no source build is required. The default `provider: auto` tries CoreML before CPU when CUDA is unavailable. Use `provider: coreml` to request it explicitly. See [CoreML provider parameters](#coreml-provider-parameters-provider-coreml) for the tuning flags, and the [build guide](docs/build.md#coreml-macos-onnx-runtime-build) if you need a custom version or an offline install.
 
 ### CUDA / TensorRT (x64)
 
@@ -366,8 +375,8 @@ Parameters are grouped into general settings and per-provider settings.
 - **model.type** (CLI `model_type`): Pipeline to run (case-insensitive): `auto` (default), `yolo`/`detect`/`det`/`detection`, any value containing `segment`, any value containing `pose`/`keypoint` or exactly `kpt`, any value containing `obb`/`rotat`, or any value containing `class` or exactly `cls`/`clf`. `auto` infers the task from the model file name (`segment`/`-seg`/`_seg`, `pose`, `obb`, `cls`/`classify`) and falls back to detection. Use `segment` (not `seg`) as an explicit type; `-seg` is only a filename heuristic.
 - **model.path** (CLI `model_path`): Path to the ONNX model (default: empty; the shipped configs set `model.repo`/`model.filename` instead).
 - **model.repo** / **model.filename** / **model.force_download** / **model.cache_dir** (CLI `model_repo` / `model_filename` / `force_download` / `cache_dir`): Hugging Face Hub download, used instead of `model.path` when both `model.repo` and `model.filename` are set (defaults: empty / empty / `false` / `~/.cache/huggingface/hub`). If the download fails, the node logs the error and falls back to `model.path`. The shipped configs default to the `unileon-robotics/YOLO26-ONNX` mirror; clear `model.repo` to fall back to the local `model.path`. (The VENTUNO Q preset, `yolo_qnn.yaml`, downloads the mirror's `qnn/yolo26s_qnn.onnx` by default; pass `model_path:=` to use a local Ultralytics QNN export instead, since a set `model.repo` wins over `model.path` when the download succeeds.)
-- **provider** (CLI `provider`): Execution provider: `auto` (default; CUDA → CPU), `tensorrt`/`trt` (TensorRT → CUDA → CPU), `cuda` (CUDA → CPU), `qnn` (Qualcomm Hexagon NPU via the ONNX Runtime QNN EP → CPU) or `cpu` (CPU only). The chain is filtered by the providers compiled into the ONNX Runtime build; a requested provider that is unavailable logs a warning and the next entry is used. An unknown value is treated as `auto`.
-- **device** (CLI `device`): Device ordinal, e.g. `cuda:0`, `trt:1`, `qnn:0` or plain `1` (default: `cuda:0`). The prefix is a provider hint (`cuda:`, `tensorrt:`/`trt:`, `qnn:`, `cpu:`), but `provider` selects the execution provider; when the two disagree the provider wins and a warning is logged. The QNN EP ignores the ordinal and runs on the board's HTP.
+- **provider** (CLI `provider`): Execution provider: `auto` (default; CUDA → CoreML → CPU), `tensorrt`/`trt` (TensorRT → CUDA → CPU), `cuda` (CUDA → CPU), `qnn` (Qualcomm Hexagon NPU via the ONNX Runtime QNN EP → CPU), `coreml` (Apple CoreML EP → CPU, macOS only) or `cpu` (CPU only). The chain is filtered by the providers compiled into the ONNX Runtime build; a requested provider that is unavailable logs a warning and the next entry is used. An unknown or empty value is treated as `auto`.
+- **device** (CLI `device`): Device ordinal, e.g. `cuda:0`, `trt:1`, `qnn:0`, `coreml:0` or plain `1` (default: `cuda:0`). The prefix is a provider hint (`cuda:`, `tensorrt:`/`trt:`, `qnn:`, `coreml:`, `cpu:`), but `provider` selects the execution provider; when the two disagree the provider wins and a warning is logged. The QNN EP ignores the ordinal and runs on the board's HTP; the CoreML EP also ignores the ordinal and uses its device-selection flags.
 - **cameras** (YAML-only): Cameras to run inference on; omit the list to select every defined camera (never write `cameras: []`). Detection is first in the chain, so it can select any defined camera. One camera uses the direct path, several run the dynamic-batch path.
 - **inference.threshold** (CLI `threshold`): Detection confidence threshold (default: `0.7`).
 - **inference.iou** (CLI `iou`): IoU threshold for the C++ NMS applied to raw-output exports (detection without a baked-NMS head, segmentation, pose and OBB); it has no effect on exports that bake NMS into the graph (default: `0.45`).
@@ -378,7 +387,7 @@ Parameters are grouped into general settings and per-provider settings.
 - **input.width** / **input.height** (CLI `img_width` / `img_height`): Network input size for models exported with a dynamic input (`dynamic=True`) (defaults: `640`/`480`). Models with a static input keep the size baked into the ONNX graph (a warning is logged when the parameters differ); non-positive values fail configure and values not divisible by 32 log a warning.
 - **inference.top_k** (CLI `top_k`): Classification only — number of top classes to publish (default: `5`).
 
-The provider-specific parameters below apply only when the matching provider is selected. `auto` tries CUDA and then CPU; TensorRT is used only when requested explicitly.
+The provider-specific parameters below apply only when the matching provider is selected. `auto` tries CUDA, CoreML, and CPU in that order, skipping unavailable providers. TensorRT and QNN are used only when requested explicitly.
 
 ##### TensorRT provider parameters (`provider: tensorrt` or `trt`)
 
@@ -406,6 +415,23 @@ The defaults target the VENTUNO Q, QCS8275 / HTP v75:
 | `qnn.context_cache_enable`          | `qnn_context_cache_enable`          | `true`         | Compile a plain quantized (QDQ) model once on first use and cache the serialized QNN context; disable it for models that already embed a context binary (e.g. Ultralytics `*_qnn.onnx` exports).                                                                                                                                                   |
 | `qnn.context_cache_path`            | `qnn_context_cache_path`            | empty          | Context cache base directory; empty → `~/.cache/yolo_ros/qnn_context/<model>-<fingerprint>.ctx.onnx` where `<model>` is the model file stem. The fingerprint covers the model's path/size/mtime, so updated or same-named models compile a fresh context; delete the directory after a QAIRT/OS upgrade or to reclaim space from old fingerprints. |
 
+##### CoreML provider parameters (`provider: coreml`)
+
+CoreML is macOS-only. The official macOS ONNX Runtime tarball downloaded by `yolo_onnxruntime_vendor` includes the CoreML EP, so no extra build step is needed; a source build with `--ep coreml` is only required for a custom ONNX Runtime version or an offline install (see the [build guide](docs/build.md#coreml-macos-onnx-runtime-build)). CoreML can be selected by `auto` or requested explicitly with `provider: coreml`. The CoreML EP ignores the `device` ordinal and uses the flags below.
+
+| Parameter                            | CLI argument                          | Default | Description                                                                                                                   |
+| ------------------------------------ | ------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `coreml.use_cpu_only`                | `coreml_use_cpu_only`                 | `false` | Run CoreML on the CPU only; useful as a reference/precision check, but slower.                                                |
+| `coreml.enable_on_subgraph`          | `coreml_enable_on_subgraph`           | `false` | Allow the CoreML EP to take subgraphs rather than only the top-level graph.                                                   |
+| `coreml.only_enable_device_with_ane` | `coreml_only_enable_device_with_ane`  | `false` | Only enable CoreML on Apple devices with a Neural Engine.                                                                     |
+| `coreml.only_allow_static_input_shapes` | `coreml_only_allow_static_input_shapes` | `false` | Only take nodes with static input shapes (requires ONNX Runtime 1.16+). |
+| `coreml.create_mlprogram`            | `coreml_create_mlprogram`             | `true`  | Create an MLProgram (requires ONNX Runtime 1.18+ and Core ML 5+); earlier versions use the NeuralNetwork format. |
+| `coreml.use_cpu_and_gpu`             | `coreml_use_cpu_and_gpu`              | `false` | Use CPU + GPU and exclude the Neural Engine (requires ONNX Runtime 1.20+). |
+
+If the ONNX Runtime version is too old for `coreml.only_allow_static_input_shapes` or `coreml.use_cpu_and_gpu`, the node logs an error and initializes CoreML without that option.
+
+The CoreML EP needs fixed shapes for many ops; models exported with dynamic input or batch axes may partition partially and fall back to CPU, so a speedup is not guaranteed.
+
 ##### CPU provider parameters (`provider: cpu`)
 
 - **cpu.n_threads** (CLI `n_threads`): CPU execution-provider threads; `-1` (or any value <= 0) = auto: performance cores on hybrid CPUs, otherwise physical cores (default: `-1`). Only used by the CPU provider; CUDA and TensorRT sessions run with a single ONNX Runtime intra-op thread.
@@ -423,7 +449,7 @@ The defaults target the VENTUNO Q, QCS8275 / HTP v75:
 - **gmc.method** (CLI `gmc_method`, BoT-SORT only): Camera-motion method (case-insensitive): `none` (default), `sparseOptFlow`, `orb` or `ecc`; an unknown method disables compensation with a warning.
 - **gmc.downscale** (CLI `gmc_downscale`, BoT-SORT only): Camera-motion downscale factor (default: `2`; values below `1` are clamped to `1`).
 - **reid.enable** / **reid.model** / **reid.proximity_thresh** / **reid.appearance_thresh** (CLI `with_reid` / `reid_model` / `proximity_thresh` / `appearance_thresh`, BoT-SORT only): ReID appearance model and its matching thresholds (defaults: `false` / empty / `0.5` / `0.25`). Set `reid.enable: true` and point `reid.model` at an ONNX encoder (export recipes in the [model export guide](docs/models.md#reid-encoder-for-bot-sort-reid)); if the model is empty or fails to load, the tracker logs a warning and runs motion-only.
-- **reid.provider** / **reid.device** (CLI `provider` / `device`, BoT-SORT + ReID only): ReID model execution provider and device (defaults: `auto` / `cuda:0`). These are the same CLI aliases as the detector's `provider` / `device`, so one launch argument sets both; use YAML for independent values.
+- **reid.provider** / **reid.device** (CLI `provider` / `device`, BoT-SORT + ReID only): ReID model execution provider and device (defaults: `auto` / `cuda:0`). These are the same CLI aliases as the detector's `provider` / `device`, so one launch argument sets both; use YAML for independent values. `reid.provider` accepts the same names as the detector, including `coreml` on macOS; ReID uses the CoreML defaults because the `coreml.*` parameters are detection-only.
 
 #### 3D detection plugin (`detection3d.*`, `yolo_ros/Detect3DPlugin`)
 

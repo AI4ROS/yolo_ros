@@ -29,16 +29,18 @@
 # host-side workflow).
 #
 # Usage: scripts/build_ort_from_source.sh <ort_version> [output_dir]
-#   [--ep cpu|cuda|qnn] [--qnn-home DIR] [--cuda-arch NN] [--rebuild] [--dry-run]
+#   [--ep cpu|cuda|qnn|coreml] [--qnn-home DIR] [--cuda-arch NN] [--rebuild]
+#   [--dry-run]
 #   ort_version   ONNX Runtime release to build, e.g. 1.6.0 or 1.20.2
 #                 (the git tag is v<ort_version>).
 #   output_dir    defaults to <package>/ort-<ort_version>
 #
 # Options:
-#   --ep <cpu|cuda|qnn>   execution provider to build (default: cpu). "cuda" also
-#                         builds the TensorRT provider unless --no-tensorrt is
-#                         given; "qnn" builds the QNN execution provider with the
-#                         HTP backend.
+#   --ep <cpu|cuda|qnn|coreml>   execution provider to build (default: cpu).
+#                         "cuda" also builds the TensorRT provider unless
+#                         --no-tensorrt is given; "qnn" builds the QNN execution
+#                         provider with the HTP backend; "coreml" builds the
+#                         CoreML execution provider (macOS only).
 #   --no-tensorrt         build the CUDA provider without TensorRT (CUDA-only
 #                         prefix; also settable with ORT_USE_TENSORRT=0).
 #   --qnn-home DIR        QAIRT/QNN SDK prefix (contains include/QNN/QnnInterface.h)
@@ -73,7 +75,7 @@
 set -euo pipefail
 
 usage() {
-  echo "usage: $(basename "$0") <ort_version> [output_dir] [--ep cpu|cuda|qnn] [--no-tensorrt] [--qnn-home DIR] [--cuda-arch NN] [--rebuild] [--dry-run]" >&2
+  echo "usage: $(basename "$0") <ort_version> [output_dir] [--ep cpu|cuda|qnn|coreml] [--no-tensorrt] [--qnn-home DIR] [--cuda-arch NN] [--rebuild] [--dry-run]" >&2
 }
 
 help() {
@@ -88,10 +90,11 @@ usage: $(basename "$0") <ort_version> [output_dir] [options]
   output_dir    defaults to <package>/ort-<ort_version>
 
 options:
-  --ep <cpu|cuda|qnn> execution provider to build (default: cpu). "cuda" also
-                      builds the TensorRT provider unless --no-tensorrt is given;
-                      "qnn" builds the QNN execution provider with the HTP
-                      backend.
+  --ep <cpu|cuda|qnn|coreml> execution provider to build (default: cpu).
+                      "cuda" also builds the TensorRT provider unless
+                      --no-tensorrt is given; "qnn" builds the QNN execution
+                      provider with the HTP backend; "coreml" builds the CoreML
+                      execution provider (macOS only).
   --no-tensorrt     build the CUDA provider without TensorRT (CUDA-only prefix;
                     also settable with ORT_USE_TENSORRT=0).
   --qnn-home DIR    QAIRT/QNN SDK prefix (contains include/QNN/QnnInterface.h);
@@ -171,8 +174,8 @@ if [[ ${#positional[@]} -gt 2 ]]; then
 fi
 
 case "${EP}" in
-  cpu|cuda|qnn) ;;
-  *) echo "error: unsupported --ep '${EP}' (supported: cpu, cuda, qnn)" >&2; exit 2 ;;
+  cpu|cuda|qnn|coreml) ;;
+  *) echo "error: unsupported --ep '${EP}' (supported: cpu, cuda, qnn, coreml)" >&2; exit 2 ;;
 esac
 
 if [[ "${EP}" != "cuda" ]]; then
@@ -272,15 +275,22 @@ if [[ "${OUT_DIR}" == "${WORK_DIR}" ]]; then
   exit 2
 fi
 
+HOST_OS="$(uname -s)"
 ARCH="$(uname -m)"
 case "${ARCH}" in
   x86_64) DEB_ARCH="x86_64" ;;
   aarch64) DEB_ARCH="aarch64" ;;
+  arm64) ARCH="aarch64"; DEB_ARCH="aarch64" ;;
   *)
     echo "error: unsupported architecture '${ARCH}' (supported: x86_64, aarch64)" >&2
     exit 1
     ;;
 esac
+
+if [[ "${EP}" == "coreml" && "${HOST_OS}" != "Darwin" ]]; then
+  echo "error: --ep coreml is only supported on macOS (Darwin)" >&2
+  exit 1
+fi
 
 for tool in cmake python3; do
   command -v "${tool}" >/dev/null 2>&1 || {
@@ -462,6 +472,18 @@ fi
   exit 1
 }
 
+if [[ "${HOST_OS}" == "Darwin" ]]; then
+  # Homebrew ships newer protobuf/onnx/utf8_range versions whose headers are
+  # incompatible with the versions ORT vendors. Drop the FetchContent
+  # FIND_PACKAGE_ARGS hints so the pinned sources are built instead.
+  sed -i '' \
+    -e '/FIND_PACKAGE_ARGS NAMES Protobuf protobuf/d' \
+    -e '/FIND_PACKAGE_ARGS NAMES ONNX onnx/d' \
+    -e '/FIND_PACKAGE_ARGS NAMES utf8_range/d' \
+    -e '/FIND_PACKAGE_ARGS 3.10 NAMES nlohmann_json/d' \
+    "${SRC_DIR}/cmake/external/onnxruntime_external_deps.cmake"
+fi
+
 if [[ "${EP}" == "cuda" ]]; then
   if [[ "${USE_TENSORRT}" == "1" ]]; then
     echo "==> Building ONNX Runtime ${ORT_VERSION} (cuda + TensorRT: CUDA ${CUDA_HOME}," \
@@ -472,6 +494,8 @@ if [[ "${EP}" == "cuda" ]]; then
   fi
 elif [[ "${EP}" == "qnn" ]]; then
   echo "==> Building ONNX Runtime ${ORT_VERSION} (qnn: HTP, SDK ${QNN_HOME})"
+elif [[ "${EP}" == "coreml" ]]; then
+  echo "==> Building ONNX Runtime ${ORT_VERSION} (coreml)"
 else
   echo "==> Building ONNX Runtime ${ORT_VERSION} (cpu)"
 fi
@@ -522,6 +546,13 @@ build_cmd=(
   ./build.sh --config Release --update --build --build_shared_lib --skip_tests
   --skip_submodule_sync
 )
+# Newer Apple Clang releases warn on constructs used by older ONNX Runtime
+# releases (and ORT's dev mode promotes warnings to errors). Disable that
+# promotion on macOS when the release supports the flag.
+if [[ "${HOST_OS}" == "Darwin" ]] &&
+   supports_build_flag --compile_no_warning_as_error; then
+  build_cmd+=(--compile_no_warning_as_error)
+fi
 # Cap the compile jobs with ORT_PARALLEL (unset = build.sh's own default, all
 # cores). CUDA provider builds are memory-hungry, so a lower cap avoids OOM.
 if [[ -n "${ORT_PARALLEL:-}" ]]; then
@@ -546,6 +577,14 @@ if [[ "${EP}" == "qnn" ]]; then
     exit 1
   fi
   build_cmd+=(--use_qnn --qnn_home "${QNN_HOME}")
+fi
+if [[ "${EP}" == "coreml" ]]; then
+  if ! supports_build_flag --use_coreml; then
+    echo "error: ONNX Runtime ${ORT_VERSION} does not support --use_coreml" >&2
+    echo "       (the CoreML EP needs a macOS build; use 1.20.0 or newer)." >&2
+    exit 1
+  fi
+  build_cmd+=(--use_coreml)
 fi
 # build.py < 1.16 defines --cmake_extra_defines without action="append", so a
 # repeated flag would overwrite the previous values; pass them all at once.
@@ -603,7 +642,11 @@ if ! "${build_cmd[@]}"; then
 fi
 popd
 
-BUILD_DIR="${SRC_DIR}/build/Linux/Release"
+if [[ "${HOST_OS}" == "Darwin" ]]; then
+  BUILD_DIR="${SRC_DIR}/build/MacOS/Release"
+else
+  BUILD_DIR="${SRC_DIR}/build/Linux/Release"
+fi
 
 rm -rf "${OUT_DIR}"
 mkdir -p "${OUT_DIR}/lib" "${OUT_DIR}/include"
@@ -615,13 +658,21 @@ mkdir -p "${OUT_DIR}/lib" "${OUT_DIR}/include"
 # libonnxruntime_providers_*.so libraries for every provider. Globbing keeps
 # this version-agnostic.
 shopt -s nullglob
-built_libs=("${BUILD_DIR}"/libonnxruntime*.so*)
+if [[ "${HOST_OS}" == "Darwin" ]]; then
+  built_libs=("${BUILD_DIR}"/libonnxruntime*.dylib*)
+else
+  built_libs=("${BUILD_DIR}"/libonnxruntime*.so*)
+fi
 shopt -u nullglob
 if [[ ${#built_libs[@]} -eq 0 ]]; then
-  echo "error: no libonnxruntime*.so* found in ${BUILD_DIR}" >&2
+  echo "error: no libonnxruntime library found in ${BUILD_DIR}" >&2
   exit 1
 fi
 cp -av "${built_libs[@]}" "${OUT_DIR}/lib/"
+if [[ "${HOST_OS}" == "Darwin" ]]; then
+  # yolo_onnxruntime_vendor's CMakeLists checks for libonnxruntime.so.
+  ln -sf libonnxruntime.dylib "${OUT_DIR}/lib/libonnxruntime.so"
+fi
 if [[ "${EP}" == "qnn" ]]; then
   # QAIRT SDKs ship the same library basenames under several
   # lib/<target-platform> dirs; pick this machine's architecture, prefer
@@ -662,8 +713,15 @@ if [[ "${EP}" == "qnn" ]]; then
   fi
 fi
 # The vendor CMakeLists requires lib/libonnxruntime.so (the unversioned
-# symlink); fail here rather than at colcon configure time.
-if [[ ! -e "${OUT_DIR}/lib/libonnxruntime.so" ]]; then
+# symlink); fail here rather than at colcon configure time. On macOS the
+# library is a .dylib, so check that and let the .so symlink above satisfy
+# the vendor package.
+if [[ "${HOST_OS}" == "Darwin" ]]; then
+  if [[ ! -e "${OUT_DIR}/lib/libonnxruntime.dylib" ]]; then
+    echo "error: ${OUT_DIR}/lib/libonnxruntime.dylib was not produced by the build" >&2
+    exit 1
+  fi
+elif [[ ! -e "${OUT_DIR}/lib/libonnxruntime.so" ]]; then
   echo "error: ${OUT_DIR}/lib/libonnxruntime.so was not produced by the build" >&2
   exit 1
 fi
@@ -705,6 +763,9 @@ if [[ "${EP}" == "cuda" ]]; then
       copy_header tensorrt_provider_factory.h required
     fi
   fi
+fi
+if [[ "${EP}" == "coreml" ]]; then
+  copy_header coreml_provider_factory.h required
 fi
 
 for notice in LICENSE ThirdPartyNotices.txt; do

@@ -194,7 +194,7 @@ CUDA 10 is the legacy path: ONNX Runtime 1.6.0 with CUDA + TensorRT 7.1 on aarch
 
 ## Custom ONNX Runtime
 
-`yolo_onnxruntime_vendor/scripts/build_ort_from_source.sh` builds ONNX Runtime from source on x86_64 or aarch64 and packages it in the flat `lib/` + `include/` layout the vendor expects. Select the execution provider with `--ep` (`cpu`; `cuda`, which also builds TensorRT against the host's TensorRT version — JetPack 4's 7.1 for ONNX Runtime 1.6 on aarch64, the TensorRT 10 prebuilts for 1.18+ — unless `--no-tensorrt` is passed; or `qnn`, the Hexagon NPU provider): CPU/CUDA/TensorRT are also available as prebuilt tarballs, while the QNN execution provider requires this source build. Then point the colcon build at the resulting prefix with `-DONNXRUNTIME_ROOT=<prefix>` — it takes precedence over the prebuilt download. The node still selects CPU/CUDA/TensorRT/QNN at run time via the `provider` parameter (see [Parameters](../README.md#parameters)).
+`yolo_onnxruntime_vendor/scripts/build_ort_from_source.sh` builds ONNX Runtime from source on x86_64 or aarch64 and packages it in the flat `lib/` + `include/` layout the vendor expects. Select the execution provider with `--ep` (`cpu`; `cuda`, which also builds TensorRT against the host's TensorRT version — JetPack 4's 7.1 for ONNX Runtime 1.6 on aarch64, the TensorRT 10 prebuilts for 1.18+ — unless `--no-tensorrt` is passed; `qnn`, the Hexagon NPU provider; or `coreml`, the Apple CoreML provider, macOS only): CPU/CUDA/TensorRT and macOS CoreML are also available as prebuilt tarballs; QNN always requires this source build, and CoreML only needs it for a custom ONNX Runtime version or an offline install (the conda-forge `onnxruntime-cpp` package is another option). Then point the colcon build at the resulting prefix with `-DONNXRUNTIME_ROOT=<prefix>` — it takes precedence over the prebuilt download. The node still selects CPU/CUDA/TensorRT/QNN/CoreML at run time via the `provider` parameter (see [Parameters](../README.md#parameters)).
 
 ```shell
 # CPU build (x86_64 or aarch64); the prefix defaults to <package>/ort-<version>
@@ -241,11 +241,43 @@ Version notes:
 
 For exporting the QNN model and running it with the VENTUNO Q preset, see the [QNN model guide](models.md#qualcomm-qnn-hexagon-npu).
 
+## CoreML (macOS) ONNX Runtime build
+
+The CoreML execution provider is **macOS-only**. The official macOS ONNX Runtime tarballs (`onnxruntime-osx-arm64-<version>.tgz` and `onnxruntime-osx-x86_64-<version>.tgz`) already include it, and `yolo_onnxruntime_vendor` downloads the matching package automatically, so the normal macOS build needs no source build:
+
+```bash
+colcon build --symlink-install
+source install/setup.bash
+```
+
+Build from source only for a custom ONNX Runtime version or an offline install:
+
+```bash
+# ONNX Runtime prefix (repository root)
+yolo_onnxruntime_vendor/scripts/build_ort_from_source.sh 1.20.0 --ep coreml
+
+# colcon (workspace root)
+colcon build --symlink-install \
+  --cmake-args -DONNXRUNTIME_ROOT=$PWD/src/yolo_ros/yolo_onnxruntime_vendor/ort-1.20.0
+```
+
+The script maps `arm64` to `aarch64`, uses the `build/MacOS/Release` output, copies `coreml_provider_factory.h`, and creates the `libonnxruntime.so` symlink the vendor package expects. It also disables warnings-as-errors for newer Apple Clang releases and forces the vendored protobuf/onnx/utf8_range/nlohmann_json versions, because Homebrew's newer versions are ABI-incompatible with ONNX Runtime 1.20.
+
+Rebuild the whole workspace (not just `yolo_ros`) when switching `ONNXRUNTIME_ROOT`: the vendor package installs the `libonnxruntime` symlinks that `yolo_ros` links against, and CoreML detection reads the selected library.
+
+The default `provider: auto` tries CoreML before CPU when CUDA is unavailable. To request it explicitly, set `provider: coreml` (optionally `device: coreml:0`; the ordinal is ignored). The `coreml.*` parameters are documented in the [README](../README.md#coreml-provider-parameters-provider-coreml).
+
+Notes:
+
+- CoreML needs fixed shapes for many ops; models exported with dynamic input/batch axes may partition partially and fall back to CPU, so a speedup is not guaranteed.
+- The CoreML EP is built into the main `libonnxruntime.dylib`; there is no separate provider library to install. The prebuilt macOS package ships `coreml_provider_factory.h`, and `yolo_ros` checks the selected library for `OrtSessionOptionsAppendExecutionProvider_CoreML`, so the EP is enabled automatically.
+- The conda-forge `onnxruntime-cpp` package on macOS also exports the CoreML EP, so `pixi add onnxruntime-cpp` plus `-DAMENT_VENDOR_POLICY=NEVER_VENDOR` is another option if you prefer a system package.
+
 ## Source build knobs
 
 `build_ort_from_source.sh <ort_version> [output_dir]` accepts these flags:
 
-- **`--ep cpu|cuda|qnn`** — execution provider to build (default `cpu`); `cuda` also builds TensorRT against the host's TensorRT version (JetPack 4's 7.1 on the 1.6 legacy path; the TensorRT 10 prebuilts for 1.18+) unless `--no-tensorrt` is passed, matching the node's provider chain; `qnn` builds the Hexagon NPU provider (see [QNN (Hexagon NPU) ONNX Runtime build](#qnn-hexagon-npu-onnx-runtime-build)).
+- **`--ep cpu|cuda|qnn|coreml`** — execution provider to build (default `cpu`); `cuda` also builds TensorRT against the host's TensorRT version (JetPack 4's 7.1 on the 1.6 legacy path; the TensorRT 10 prebuilts for 1.18+) unless `--no-tensorrt` is passed, matching the node's provider chain; `qnn` builds the Hexagon NPU provider (see [QNN (Hexagon NPU) ONNX Runtime build](#qnn-hexagon-npu-onnx-runtime-build)); `coreml` builds the Apple CoreML provider on macOS (see [CoreML (macOS) ONNX Runtime build](#coreml-macos-onnx-runtime-build)).
 - **`--no-tensorrt`** — build the CUDA provider without TensorRT (CUDA-only prefix); `ORT_USE_TENSORRT=0` is the environment equivalent.
 - **`--cuda-arch NN`** — CUDA architecture(s) for `--ep cuda` (Jetson Xavier `72`, Orin `87`; semicolon-separated for several, e.g. `"72;87"` (quote it)); auto-detected with `nvidia-smi` when available.
 - **`--qnn-home DIR`** — QAIRT/QNN SDK prefix containing `include/QNN/QnnInterface.h` for `--ep qnn`; defaults to `$QNN_HOME`, `$QNN_SDK_ROOT`, `$QAIRT_SDK_ROOT` or `/usr`.
