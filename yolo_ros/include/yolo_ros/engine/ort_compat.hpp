@@ -33,6 +33,7 @@
 
 #include "onnxruntime_cxx_api.h"
 #include "yolo_ros/engine/provider.hpp"
+#include "yolo_ros/utils/logs.hpp"
 
 // ONNX Runtime < 1.12 (the CUDA 10 / legacy path) lacks the V2 provider-option
 // APIs and the allocated string/metadata APIs. Everything else in the engine
@@ -347,13 +348,25 @@ inline void append_coreml_provider(Ort::SessionOptions &options,
     flags |= COREML_FLAG_ONLY_ENABLE_DEVICE_WITH_ANE;
   }
   if (config.coreml_only_allow_static_input_shapes) {
+#if ORT_API_VERSION >= 16
     flags |= COREML_FLAG_ONLY_ALLOW_STATIC_INPUT_SHAPES;
+#else
+    YOLO_LOG_ERROR("Ignoring coreml.only_allow_static_input_shapes: "
+                   "requires ONNX Runtime >= 1.16");
+#endif
   }
+#if ORT_API_VERSION >= 18
   if (config.coreml_create_mlprogram) {
     flags |= COREML_FLAG_CREATE_MLPROGRAM;
   }
+#endif
   if (config.coreml_use_cpu_and_gpu) {
+#if ORT_API_VERSION >= 20
     flags |= COREML_FLAG_USE_CPU_AND_GPU;
+#else
+    YOLO_LOG_ERROR("Ignoring coreml.use_cpu_and_gpu: "
+                   "requires ONNX Runtime >= 1.20");
+#endif
   }
 
   Ort::ThrowOnError(OrtSessionOptionsAppendExecutionProvider_CoreML(

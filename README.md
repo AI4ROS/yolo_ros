@@ -424,9 +424,11 @@ CoreML is macOS-only. The official macOS ONNX Runtime tarball downloaded by `yol
 | `coreml.use_cpu_only`                | `coreml_use_cpu_only`                 | `false` | Run CoreML on the CPU only; useful as a reference/precision check, but slower.                                                |
 | `coreml.enable_on_subgraph`          | `coreml_enable_on_subgraph`           | `false` | Allow the CoreML EP to take subgraphs rather than only the top-level graph.                                                   |
 | `coreml.only_enable_device_with_ane` | `coreml_only_enable_device_with_ane`  | `false` | Only enable CoreML on Apple devices with a Neural Engine.                                                                     |
-| `coreml.only_allow_static_input_shapes` | `coreml_only_allow_static_input_shapes` | `false` | Only take nodes with static input shapes; dynamic shapes may reduce performance.                                             |
-| `coreml.create_mlprogram`            | `coreml_create_mlprogram`             | `true`  | Create an MLProgram (requires Core ML 5+) instead of a NeuralNetwork model.                                                   |
-| `coreml.use_cpu_and_gpu`             | `coreml_use_cpu_and_gpu`              | `false` | Use CPU + GPU and exclude the Neural Engine.                                                                                  |
+| `coreml.only_allow_static_input_shapes` | `coreml_only_allow_static_input_shapes` | `false` | Only take nodes with static input shapes (requires ONNX Runtime 1.16+). |
+| `coreml.create_mlprogram`            | `coreml_create_mlprogram`             | `true`  | Create an MLProgram (requires ONNX Runtime 1.18+ and Core ML 5+); earlier versions use the NeuralNetwork format. |
+| `coreml.use_cpu_and_gpu`             | `coreml_use_cpu_and_gpu`              | `false` | Use CPU + GPU and exclude the Neural Engine (requires ONNX Runtime 1.20+). |
+
+If the ONNX Runtime version is too old for `coreml.only_allow_static_input_shapes` or `coreml.use_cpu_and_gpu`, the node logs an error and initializes CoreML without that option.
 
 The CoreML EP needs fixed shapes for many ops; models exported with dynamic input or batch axes may partition partially and fall back to CPU, so a speedup is not guaranteed.
 
