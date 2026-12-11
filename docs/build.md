@@ -265,7 +265,7 @@ The script maps `arm64` to `aarch64`, uses the `build/MacOS/Release` output, cop
 
 Rebuild the whole workspace (not just `yolo_ros`) when switching `ONNXRUNTIME_ROOT`: the vendor package installs the `libonnxruntime` symlinks that `yolo_ros` links against, and CoreML detection reads the selected library.
 
-Select it at run time with `provider: coreml` (optionally `device: coreml:0`; the ordinal is ignored). `auto` does **not** select CoreML — request it explicitly. The `coreml.*` parameters are documented in the [README](../README.md#coreml-provider-parameters-provider-coreml).
+The default `provider: auto` tries CoreML before CPU when CUDA is unavailable. To request it explicitly, set `provider: coreml` (optionally `device: coreml:0`; the ordinal is ignored). The `coreml.*` parameters are documented in the [README](../README.md#coreml-provider-parameters-provider-coreml).
 
 Notes:
 

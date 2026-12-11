@@ -95,8 +95,8 @@ struct ProviderConfig {
 std::vector<Provider> available_providers();
 
 /// @brief Resolve @p requested into an ordered, availability-filtered fallback
-/// chain. Unknown values are treated as "auto" (CUDA -> CPU).
-/// @param[in] requested "auto" (CUDA -> CPU), "cuda" (CUDA -> CPU),
+/// chain. Unknown and empty values are treated as "auto" (CUDA -> CoreML -> CPU).
+/// @param[in] requested "auto" (CUDA -> CoreML -> CPU), "cuda" (CUDA -> CPU),
 /// "tensorrt"/"trt" (TensorRT -> CUDA -> CPU), "qnn" (QNN -> CPU),
 /// "coreml" (CoreML -> CPU) or "cpu" (case-insensitive).
 /// @param[in] available Providers present in the ONNX Runtime build.

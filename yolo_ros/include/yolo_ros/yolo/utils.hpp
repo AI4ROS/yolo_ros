@@ -140,7 +140,7 @@ struct YoloParams {
   std::string cache_dir; // HF cache dir, default ~/.cache/huggingface/hub
   /// @brief Re-download the model even when a cached copy exists.
   bool force_download = false; // re-download even if cached
-  /// @brief Execution provider preference: "auto" (CUDA -> CPU fallback chain),
+  /// @brief Execution provider preference: "auto" (CUDA -> CoreML -> CPU),
   /// "qnn" (QNN -> CPU), "tensorrt"/"trt" (TensorRT -> CUDA -> CPU), "cuda"
   /// (CUDA -> CPU), "coreml" (CoreML -> CPU, macOS), "cpu"
   /// (case-insensitive).

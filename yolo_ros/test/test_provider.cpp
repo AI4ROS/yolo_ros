@@ -78,16 +78,24 @@ TEST(ProviderChain, CoreMlFallsBackToCpuWhenUnavailable) {
             (std::vector<Provider>{Provider::Cpu}));
 }
 
-TEST(ProviderChain, AutoPrefersCuda) {
+TEST(ProviderChain, AutoTriesCudaThenCoreMlThenCpu) {
   EXPECT_EQ(provider_chain("auto", kAll),
-            (std::vector<Provider>{Provider::Cuda, Provider::Cpu}));
+            (std::vector<Provider>{Provider::Cuda, Provider::CoreML,
+                                   Provider::Cpu}));
+}
+
+TEST(ProviderChain, AutoUsesCoreMlWhenCudaIsUnavailable) {
+  EXPECT_EQ(provider_chain("auto", {Provider::CoreML, Provider::Cpu}),
+            (std::vector<Provider>{Provider::CoreML, Provider::Cpu}));
 }
 
 TEST(ProviderChain, UnknownAndEmptyFallBackToAuto) {
   EXPECT_EQ(provider_chain("bogus", kAll),
-            (std::vector<Provider>{Provider::Cuda, Provider::Cpu}));
+            (std::vector<Provider>{Provider::Cuda, Provider::CoreML,
+                                   Provider::Cpu}));
   EXPECT_EQ(provider_chain("", kAll),
-            (std::vector<Provider>{Provider::Cuda, Provider::Cpu}));
+            (std::vector<Provider>{Provider::Cuda, Provider::CoreML,
+                                   Provider::Cpu}));
 }
 
 TEST(ProviderChain, CaseInsensitive) {
