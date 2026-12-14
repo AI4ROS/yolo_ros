@@ -119,7 +119,8 @@ std::vector<Provider> provider_chain(const std::string &requested,
       yolo_ros::utils::to_lower(requested.empty() ? "auto" : requested);
   std::vector<Provider> base;
 
-  // Unavailable providers are silently skipped, so the chain always ends with CPU.
+  // Unavailable providers are silently skipped, so the chain always ends with
+  // CPU.
   if (key == "auto") {
     base = {Provider::Cuda, Provider::CoreML, Provider::Cpu};
   } else if (key == "cpu") {
