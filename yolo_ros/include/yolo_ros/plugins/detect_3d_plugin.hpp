@@ -36,6 +36,7 @@
 #include "builtin_interfaces/msg/time.hpp"
 #include "yolo_msgs/msg/detection_array.hpp"
 #include "yolo_ros/3d/depth_utils.hpp"
+#include "yolo_ros/3d/temporal_filter.hpp"
 #include "yolo_ros/blackboard/channel_sync.hpp"
 #include "yolo_ros/camera/camera_frame.hpp"
 #include "yolo_ros/plugin/plugin.hpp"
@@ -96,11 +97,13 @@ private:
 
   /// @brief Lift every detection of one synchronized set into the target
   /// frame.
+  /// @param camera_name Camera the detections belong to (filter key prefix).
   /// @param frame Synchronized camera frame carrying depth and CameraInfo.
   /// @param detections_msg Synchronized 2D detections.
   /// @param orientation_state Per-camera OBB axis sign cache.
   /// @return The 3D-enriched detections (possibly empty).
   std::vector<yolo_msgs::msg::Detection> process_detections(
+      const std::string &camera_name,
       const std::shared_ptr<const CameraFrame> &frame,
       const yolo_msgs::msg::DetectionArray::ConstSharedPtr &detections_msg,
       yolo_ros::depth::OrientationState &orientation_state);
@@ -121,6 +124,8 @@ private:
   std::vector<CameraStream> cameras_;
   /// @brief Per-camera OBB axis sign cache.
   std::map<std::string, yolo_ros::depth::OrientationState> orientation_states_;
+  /// @brief Per-track EMA filter (applied in target_frame).
+  yolo_ros::depth::BoxTemporalFilter temporal_filter_;
 
   /// @brief Target frame for the published 3D boxes and keypoints.
   std::string target_frame_ = "base_link";

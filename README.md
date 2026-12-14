@@ -270,6 +270,10 @@ A camera gets a depth stream by setting both `depth.topic` and `depth.info_topic
 
 For segmentation the depth ROI is driven by the mask polygon; for pose the 2D keypoints are back-projected to 3D (`<cam>/debug_kp_markers`). The 3D plugin can also estimate the orientation of each box (an oriented bounding box fit by PCA to a strided depth sample) when `orientation.enable` is set. The published box orientation is always the camera-to-target frame rotation composed with the box's local orientation, and the box `size` is expressed along the box's own axes; when orientation estimation is enabled, those axes follow the object's estimated PCA frame. The depth image must be registered/aligned to the RGB image (same resolution) and its `CameraInfo` must describe that depth image; otherwise the plugin skips the frame and logs a warning instead of publishing a wrong box.
 
+The Z extent is taken over a connected depth range around the object's dominant depth: the robust MAD/IQR filter is extended outward while consecutive samples are separated by at most 8 cm, so a continuous tail (e.g. a slanted surface) is kept instead of being truncated, while a separated floor/background plane still stops the extension. The final depth min/max use weighted 0.5%/99.5% percentiles.
+
+When `filter.enable` is set (the default), the published box is smoothed per camera and track id in `target_frame` with an exponential moving average (`filter.alpha` is the weight of the new measurement). A measurement whose centre jumps more than `filter.max_jump` metres from the current estimate is rejected, and per-track state is dropped after `filter.timeout` seconds. Untracked detections (`id == "0"`) bypass filtering so different objects never share state.
+
 ### Multi-camera pipelines
 
 To run **one shared detector batched across several cameras**, declare every camera on the node and list the ones each plugin should process. A plugin's `cameras` list selects a subset of the cameras its predecessor also selects — omit the list to select every defined camera (never write `cameras: []`) — so tracking, 3D and debug can run on different subsets:
@@ -458,6 +462,10 @@ The CoreML EP needs fixed shapes for many ops; models exported with dynamic inpu
 - **depth.units_divisor** (CLI `depth_image_units_divisor`): Divisor applied to 16-bit depth images to convert them to meters (default: `1000`). 32-bit float depth images are already metric and ignore the divisor.
 - **orientation.enable** (CLI `enable_orientation`): Estimate and publish the 3D box orientation (default: `false`).
 - **orientation.min_seg_points** (CLI `min_seg_points_for_orientation`): Minimum valid depth points required per detection for orientation estimation (default: `20`).
+- **filter.enable** (CLI `filter_enable`): Smooth the published box per camera and track id (default: `true`).
+- **filter.alpha** (CLI `filter_alpha`): Weight of the new measurement in the EMA, clamped to `[0, 1]` (default: `0.5`).
+- **filter.max_jump** (CLI `filter_max_jump`): Reject measurements farther than this from the estimate, in metres (default: `1.0`).
+- **filter.timeout** (CLI `filter_timeout`): Drop per-track state after this many seconds (default: `2.0`).
 
 #### Debug plugin (`debug.*`, `yolo_ros/DebugPlugin`)
 
@@ -558,6 +566,10 @@ The tables below list every key with its type, declaration default and command-l
 | `detection3d.depth.units_divisor`        | `depth_image_units_divisor`      | `int`    | `1000`      |
 | `detection3d.orientation.enable`         | `enable_orientation`             | `bool`   | `false`     |
 | `detection3d.orientation.min_seg_points` | `min_seg_points_for_orientation` | `int`    | `20`        |
+| `detection3d.filter.enable`              | `filter_enable`                  | `bool`   | `true`      |
+| `detection3d.filter.alpha`               | `filter_alpha`                   | `double` | `0.5`       |
+| `detection3d.filter.max_jump`            | `filter_max_jump`                | `double` | `1.0`       |
+| `detection3d.filter.timeout`             | `filter_timeout`                 | `double` | `2.0`       |
 
 **Debug plugin (`debug.*`, `yolo_ros/DebugPlugin`)**
 

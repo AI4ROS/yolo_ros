@@ -164,6 +164,10 @@ PLUGIN_PARAMS = {
         ParamSpec(
             "orientation.min_seg_points", int, alias="min_seg_points_for_orientation"
         ),
+        ParamSpec("filter.enable", bool, alias="filter_enable"),
+        ParamSpec("filter.alpha", float, alias="filter_alpha"),
+        ParamSpec("filter.max_jump", float, alias="filter_max_jump"),
+        ParamSpec("filter.timeout", float, alias="filter_timeout"),
     ),
     "yolo_ros/DebugPlugin": (
         ParamSpec("marker_lifetime", float),

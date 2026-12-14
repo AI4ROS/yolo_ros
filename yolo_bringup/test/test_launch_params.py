@@ -153,6 +153,10 @@ def test_params_use_namespaced_names():
         "depth.units_divisor",
         "orientation.enable",
         "orientation.min_seg_points",
+        "filter.enable",
+        "filter.alpha",
+        "filter.max_jump",
+        "filter.timeout",
     } == detection3d
 
 

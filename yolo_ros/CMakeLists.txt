@@ -181,6 +181,7 @@ add_library(yolo_ros_core SHARED
   src/utils/cpu_utils.cpp
 
   src/3d/depth_utils.cpp
+  src/3d/temporal_filter.cpp
 
   src/yolo/segment.cpp
   src/yolo/detect.cpp
@@ -487,6 +488,18 @@ if(BUILD_TESTING)
     ${sensor_msgs_TARGETS}
     ${yolo_msgs_TARGETS}
     ${OpenCV_LIBS}
+  )
+
+  ament_add_gtest(test_temporal_filter
+    test/test_temporal_filter.cpp
+    src/3d/temporal_filter.cpp
+  )
+  target_include_directories(test_temporal_filter PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/test>
+  )
+  target_link_libraries(test_temporal_filter
+    ${yolo_msgs_TARGETS}
   )
 
   find_package(CURL REQUIRED)

@@ -48,6 +48,11 @@
       plugin: yolo_ros/Detect3DPlugin
       cameras: ["cam0"]
       target_frame: base_link
+      filter:
+        enable: true
+        alpha: 0.5
+        max_jump: 1.0
+        timeout: 2.0
     debug:
       plugin: yolo_ros/DebugPlugin
       cameras: ["cam0"]

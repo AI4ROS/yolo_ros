@@ -110,6 +110,31 @@ TEST(Stats, DepthBoundsSmallSample) {
   EXPECT_DOUBLE_EQ(b.max, 3.0);
 }
 
+TEST(Stats, DepthBoundsKeepsConnectedTail) {
+  // A compact object with a gradual, continuous tail. The MAD/IQR filter
+  // would truncate the tail; the connected-range extension must keep it.
+  std::vector<double> depth(381, 2.0);
+  std::vector<double> weight(381, 1.0);
+
+  for (int i = 0; i < 19; ++i) {
+    depth.push_back(2.0 + 0.021 * i);
+    weight.push_back(1.0);
+  }
+
+  const auto b = compute_depth_bounds_weighted(depth, weight);
+  EXPECT_GT(b.max - b.min, 0.25);
+}
+
+TEST(Stats, DepthBoundsExcludesSeparatedBackground) {
+  // A separated background plane must not be pulled into the object range.
+  std::vector<double> depth(300, 2.0);
+  depth.insert(depth.end(), 100, 3.0);
+  const std::vector<double> weight(depth.size(), 1.0);
+
+  const auto b = compute_depth_bounds_weighted(depth, weight);
+  EXPECT_LT(b.max - b.min, 0.15);
+}
+
 TEST(Stats, AxisBoundsRejectsOutlier) {
   const std::vector<double> val = {0.0, 0.0, 0.0, 0.0, 100.0};
   const std::vector<double> w(val.size(), 1.0);
@@ -362,6 +387,29 @@ TEST(Lifting, BoxUsesRotatedObbRegion) {
   const auto box = convert_bb_to_3d(depth, info, det, 1000);
   ASSERT_TRUE(box.has_value());
   EXPECT_NEAR(box->center.position.z, 1.0, 0.05);
+}
+
+TEST(Lifting, BoxKeepsConnectedDepthTail) {
+  // A 20x20 object at 2 m with a connected, gradually receding tail up to
+  // 2.4 m. The old mode/MAD filter truncated the tail; the connected-range
+  // extension must keep the full Z extent in the baseline path.
+  cv::Mat depth(100, 100, CV_32FC1, cv::Scalar(2.0f));
+
+  for (int y = 0; y < 20; ++y) {
+    depth.at<float>(40 + y, 59) = 2.0f + 0.021f * static_cast<float>(y);
+  }
+
+  const auto info = make_camera(100, 100, 100.0, 100.0, 50.0, 50.0);
+  yolo_msgs::msg::Detection det;
+  det.bbox.center.position.x = 50.0;
+  det.bbox.center.position.y = 50.0;
+  det.bbox.size.x = 20.0;
+  det.bbox.size.y = 20.0;
+
+  const auto box = convert_bb_to_3d(depth, info, det, 1000);
+  ASSERT_TRUE(box.has_value());
+  EXPECT_GT(box->size.z, 0.25);
+  EXPECT_NEAR(box->center.position.z, 2.0, 0.15);
 }
 
 TEST(Lifting, BoxRejectsCameraInfoImageSizeMismatch) {

@@ -20,6 +20,7 @@
 
 #include "yolo_ros/plugins/detect_3d_plugin.hpp"
 
+#include <algorithm>
 #include <chrono>
 #include <memory>
 #include <optional>
@@ -56,6 +57,10 @@ void Detect3DPlugin::declare_params(rclcpp_lifecycle::LifecycleNode &node,
   node.declare_parameter<int>(prefix + "depth.units_divisor", 1000);
   node.declare_parameter<bool>(prefix + "orientation.enable", false);
   node.declare_parameter<int>(prefix + "orientation.min_seg_points", 20);
+  node.declare_parameter<bool>(prefix + "filter.enable", true);
+  node.declare_parameter<double>(prefix + "filter.alpha", 0.5);
+  node.declare_parameter<double>(prefix + "filter.max_jump", 1.0);
+  node.declare_parameter<double>(prefix + "filter.timeout", 2.0);
 }
 
 void Detect3DPlugin::get_params(const rclcpp_lifecycle::LifecycleNode &node,
@@ -66,6 +71,13 @@ void Detect3DPlugin::get_params(const rclcpp_lifecycle::LifecycleNode &node,
   node.get_parameter(prefix + "orientation.enable", this->enable_orientation_);
   node.get_parameter(prefix + "orientation.min_seg_points",
                      this->min_seg_points_for_orientation_);
+
+  yolo_ros::depth::FilterParams filter_params;
+  node.get_parameter(prefix + "filter.enable", filter_params.enable);
+  node.get_parameter(prefix + "filter.alpha", filter_params.alpha);
+  node.get_parameter(prefix + "filter.max_jump", filter_params.max_jump);
+  node.get_parameter(prefix + "filter.timeout", filter_params.timeout);
+  this->temporal_filter_.set_params(filter_params);
 }
 
 bool Detect3DPlugin::setup(PluginContext &ctx) {
@@ -74,6 +86,8 @@ bool Detect3DPlugin::setup(PluginContext &ctx) {
   // Drop per-track PCA sign caches from a previous configure so stale track
   // ids cannot influence a fresh pipeline.
   this->orientation_states_.clear();
+  // Likewise forget every temporal-filter state from a previous configure.
+  this->temporal_filter_.reset();
 
   for (const auto &camera : ctx.cameras) {
     if (!camera.has_depth) {
@@ -124,8 +138,9 @@ void Detect3DPlugin::run(const std::atomic<bool> &stop) {
 
       yolo_msgs::msg::DetectionArray new_detections_msg;
       new_detections_msg.header = detections_msg->header;
-      new_detections_msg.detections = this->process_detections(
-          frame, detections_msg, this->orientation_states_[camera.name]);
+      new_detections_msg.detections =
+          this->process_detections(camera.name, frame, detections_msg,
+                                   this->orientation_states_[camera.name]);
       this->context_->blackboard.publish<yolo_msgs::msg::DetectionArray>(
           camera.output_channel,
           std::make_shared<yolo_msgs::msg::DetectionArray>(new_detections_msg));
@@ -141,6 +156,7 @@ void Detect3DPlugin::run(const std::atomic<bool> &stop) {
 }
 
 std::vector<yolo_msgs::msg::Detection> Detect3DPlugin::process_detections(
+    const std::string &camera_name,
     const std::shared_ptr<const CameraFrame> &frame,
     const yolo_msgs::msg::DetectionArray::ConstSharedPtr &detections_msg,
     yolo_ros::depth::OrientationState &orientation_state) {
@@ -207,6 +223,9 @@ std::vector<yolo_msgs::msg::Detection> Detect3DPlugin::process_detections(
     return new_detections;
   }
 
+  const double stamp_sec =
+      rclcpp::Time(frame->depth_info->header.stamp).seconds();
+
   for (const auto &detection : detections_msg->detections) {
     auto bbox3d = yolo_ros::depth::convert_bb_to_3d(
         depth_image, *frame->depth_info, detection,
@@ -219,9 +238,20 @@ std::vector<yolo_msgs::msg::Detection> Detect3DPlugin::process_detections(
     }
 
     yolo_msgs::msg::Detection new_detection = detection;
-    new_detection.bbox3d = yolo_ros::depth::transform_3d_box(
+    auto transformed = yolo_ros::depth::transform_3d_box(
         *bbox3d, transform->first, transform->second);
-    new_detection.bbox3d.frame_id = this->target_frame_;
+    transformed.frame_id = this->target_frame_;
+
+    // Smooth in target_frame, keyed by camera + track id, so cameras never
+    // share state. Untracked detections ("0"/empty) bypass filtering; they
+    // must not share state under the composite key.
+    if (detection.id.empty() || detection.id == "0") {
+      new_detection.bbox3d = transformed;
+    } else {
+      new_detection.bbox3d = this->temporal_filter_.update(
+          camera_name + ":" + detection.id, transformed, stamp_sec);
+    }
+
     new_detections.push_back(new_detection);
 
     if (!detection.keypoints.data.empty()) {

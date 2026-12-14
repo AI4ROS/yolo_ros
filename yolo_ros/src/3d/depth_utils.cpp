@@ -74,9 +74,9 @@ WeightedOrder weighted_order(const std::vector<double> &values,
 }
 
 // Weighted trimmed-mean center plus weighted-percentile [min, max]. Shared by
-// compute_depth_bounds_weighted (trim 2/98, percentiles 1/99, weighted-mean
-// fallback) and compute_axis_bounds (trim 5/95, percentiles 3/97, median
-// fallback), matching the upstream Python statistics.
+// compute_depth_bounds_weighted (trim 2/98, percentiles 0.5/99.5,
+// weighted-mean fallback) and compute_axis_bounds (trim 5/95, percentiles
+// 3/97, median fallback), matching the upstream Python statistics.
 struct TrimmedBounds {
   double center;
   double min;
@@ -822,8 +822,42 @@ DepthBounds compute_depth_bounds_weighted(std::vector<double> depth,
     obj_w = w;
   }
 
+  // The MAD/IQR filter above can truncate a legitimate continuous tail (e.g.
+  // a slanted surface), which makes boxes short along Z. Extend the selected
+  // depth range outward while consecutive samples are separated by at most
+  // kTailGap metres; a larger gap (floor/background) stops the extension.
+  constexpr double kTailGap = 0.08;
+  constexpr int kMaxTailSteps = 64;
+  double lo = *std::min_element(obj_d.begin(), obj_d.end());
+  double hi = *std::max_element(obj_d.begin(), obj_d.end());
+  bool expanded = true;
+
+  for (int step = 0; step < kMaxTailSteps && expanded; ++step) {
+    expanded = false;
+
+    for (const double value : d) {
+      if (value > hi && value <= hi + kTailGap) {
+        hi = value;
+        expanded = true;
+      } else if (value < lo && value >= lo - kTailGap) {
+        lo = value;
+        expanded = true;
+      }
+    }
+  }
+
+  obj_d.clear();
+  obj_w.clear();
+
+  for (size_t i = 0; i < d.size(); ++i) {
+    if (d[i] >= lo && d[i] <= hi) {
+      obj_d.push_back(d[i]);
+      obj_w.push_back(w[i]);
+    }
+  }
+
   const TrimmedBounds bounds =
-      weighted_trimmed_bounds(obj_d, obj_w, 0.02, 0.98, 0.01, 0.99, true);
+      weighted_trimmed_bounds(obj_d, obj_w, 0.02, 0.98, 0.005, 0.995, true);
   double z_center = bounds.center;
   double z_min = bounds.min;
   double z_max = bounds.max;
