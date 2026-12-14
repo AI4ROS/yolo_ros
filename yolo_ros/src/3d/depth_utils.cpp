@@ -141,6 +141,54 @@ struct RegionPixels {
   std::vector<double> depths;
 };
 
+// Rasterize a polygon (a segmentation mask boundary or the four corners of a
+// rotated 2D box) and sample its valid-depth pixels.
+RegionPixels collect_polygon(const cv::Mat &depth_image,
+                             const std::vector<cv::Point> &poly,
+                             int depth_units_divisor, int stride) {
+  RegionPixels pixels;
+
+  if (poly.empty() || depth_image.empty()) {
+    return pixels;
+  }
+
+  cv::Rect roi = cv::boundingRect(poly);
+  roi &= cv::Rect(0, 0, depth_image.cols, depth_image.rows);
+
+  if (roi.width <= 0 || roi.height <= 0) {
+    return pixels;
+  }
+
+  std::vector<std::vector<cv::Point>> local(1);
+  local[0].reserve(poly.size());
+
+  for (const auto &p : poly) {
+    local[0].push_back(p - roi.tl());
+  }
+
+  cv::Mat mask = cv::Mat::zeros(roi.size(), CV_8UC1);
+  cv::fillPoly(mask, local, cv::Scalar(255));
+
+  for (int v = 0; v < mask.rows; v += stride) {
+    const uchar *row = mask.ptr<uchar>(v);
+
+    for (int u = 0; u < mask.cols; u += stride) {
+      if (row[u]) {
+        const double d = depth_at_pixel(depth_image, v + roi.y, u + roi.x,
+                                        depth_units_divisor);
+
+        if (std::isfinite(d) && d > 0.0) {
+          pixels.depths.push_back(d);
+          pixels.xs.push_back(u + roi.x);
+          pixels.ys.push_back(v + roi.y);
+        }
+      }
+    }
+  }
+
+  return pixels;
+}
+
 RegionPixels collect_region(const cv::Mat &depth_image,
                             const yolo_msgs::msg::Detection &detection,
                             int depth_units_divisor, int stride) {
@@ -163,34 +211,38 @@ RegionPixels collect_region(const cv::Mat &depth_image,
       poly.emplace_back(cvRound(p.x), cvRound(p.y));
     }
 
-    cv::Rect roi = cv::boundingRect(poly);
-    roi &= cv::Rect(0, 0, depth_image.cols, depth_image.rows);
+    return collect_polygon(depth_image, poly, depth_units_divisor, stride);
+  }
 
-    if (roi.width <= 0 || roi.height <= 0) {
-      return pixels;
-    }
+  // OBB models carry the 2D box rotation in center.theta. Sampling the
+  // axis-aligned rectangle of the same width/height would include background
+  // around a rotated object and cut off its corners, so rasterize the rotated
+  // rectangle instead.
+  const double theta = detection.bbox.center.theta;
 
-    std::vector<std::vector<cv::Point>> local(1);
-    local[0].reserve(poly.size());
+  if (std::abs(theta) > 1e-6) {
+    const double cx = detection.bbox.center.position.x;
+    const double cy = detection.bbox.center.position.y;
+    const double w = detection.bbox.size.x;
+    const double h = detection.bbox.size.y;
+    const double c = std::cos(theta);
+    const double s = std::sin(theta);
+    const cv::Point2f center(static_cast<float>(cx), static_cast<float>(cy));
+    const cv::Point2f vec1(static_cast<float>(w / 2.0 * c),
+                           static_cast<float>(w / 2.0 * s));
+    const cv::Point2f vec2(static_cast<float>(-h / 2.0 * s),
+                           static_cast<float>(h / 2.0 * c));
+    const std::vector<cv::Point> poly = {
+        cv::Point(cvRound((center + vec1 + vec2).x),
+                  cvRound((center + vec1 + vec2).y)),
+        cv::Point(cvRound((center + vec1 - vec2).x),
+                  cvRound((center + vec1 - vec2).y)),
+        cv::Point(cvRound((center - vec1 - vec2).x),
+                  cvRound((center - vec1 - vec2).y)),
+        cv::Point(cvRound((center - vec1 + vec2).x),
+                  cvRound((center - vec1 + vec2).y))};
 
-    for (const auto &p : poly) {
-      local[0].push_back(p - roi.tl());
-    }
-
-    cv::Mat mask = cv::Mat::zeros(roi.size(), CV_8UC1);
-    cv::fillPoly(mask, local, cv::Scalar(255));
-
-    for (int v = 0; v < mask.rows; v += stride) {
-      const uchar *row = mask.ptr<uchar>(v);
-
-      for (int u = 0; u < mask.cols; u += stride) {
-        if (row[u]) {
-          push(v + roi.y, u + roi.x);
-        }
-      }
-    }
-
-    return pixels;
+    return collect_polygon(depth_image, poly, depth_units_divisor, stride);
   }
 
   const int center_x = static_cast<int>(detection.bbox.center.position.x);
@@ -259,12 +311,6 @@ std::array<double, 4> quat_multiply(const std::array<double, 4> &q1,
           w1 * x2 + x1 * w2 + y1 * z2 - z1 * y2,
           w1 * y2 - x1 * z2 + y1 * w2 + z1 * x2,
           w1 * z2 + x1 * y2 - y1 * x2 + z1 * w2};
-}
-
-bool quat_is_identity(const std::array<double, 4> &q_wxyz, double tol = 1e-3) {
-  const auto q = quat_normalize(q_wxyz);
-  return std::abs(q[1]) < tol && std::abs(q[2]) < tol && std::abs(q[3]) < tol &&
-         std::abs(std::abs(q[0]) - 1.0) < tol;
 }
 
 // Convert a 3x3 rotation matrix (row-major R[row][col], columns = box axes)
@@ -373,9 +419,20 @@ std::optional<std::vector<Point3>> sample_points_3d(
   const std::vector<int> &ys_img = region.ys;
 
   // Local orientation-only depth cleanup around the median (replaces the old
-  // maximum_detection_threshold guard; no parameter needed).
-  const double orientation_depth_threshold = 0.30;
+  // maximum_detection_threshold guard; no parameter needed). A fixed 0.30 m
+  // window is too small for large/near objects and too wide for distant ones,
+  // so scale it with the robust spread of the sampled depths, bounded to a
+  // sane range.
   const double z_med = median(z);
+  std::vector<double> z_dev(z.size());
+
+  for (size_t i = 0; i < z.size(); ++i) {
+    z_dev[i] = std::abs(z[i] - z_med);
+  }
+
+  const double z_mad = median(z_dev);
+  const double orientation_depth_threshold =
+      std::clamp(3.5 * z_mad, 0.10, std::max(0.30, 0.05 * z_med));
   std::vector<double> z2, xs2, ys2;
 
   for (size_t i = 0; i < z.size(); ++i) {
@@ -495,7 +552,9 @@ plane_frame_from_pts_pca(const std::vector<Point3> &pts) {
                 eigvec.at<double>(2, 2)};
   const Point3 c{mx, my, mz};
 
-  // Make the normal point away from the camera (camera at the origin).
+  // Make the normal point toward the camera (camera at the origin). The
+  // centroid points away from the camera, so a positive dot product means the
+  // normal currently points away and must be flipped.
   if (dot3(normal, c) > 0.0) {
     normal[0] = -normal[0];
     normal[1] = -normal[1];
@@ -535,8 +594,16 @@ plane_frame_from_pts_pca(const std::vector<Point3> &pts) {
 std::array<Point3, 3> consistent_axes(OrientationState &state,
                                       const std::string &id,
                                       const std::array<Point3, 3> &frame) {
+  // "0" is the detector's placeholder id and is shared by every untracked
+  // detection. Using it as a cache key would make one object's PCA sign flip
+  // another object's orientation, so skip temporal consistency until the
+  // tracking plugin assigns a real track id.
+  if (id.empty() || id == "0") {
+    return frame;
+  }
+
   Point3 n = frame[0], x = frame[1], y = frame[2];
-  const std::string key = id.empty() ? "_default" : id;
+  const std::string key = id;
   auto it = state.last_axes.find(key);
 
   if (it != state.last_axes.end() && dot3(x, it->second) < -0.1) {
@@ -602,14 +669,21 @@ double weighted_mean(const std::vector<double> &v,
 std::vector<double> compute_spatial_weights(const std::vector<int> &xs,
                                             const std::vector<int> &ys,
                                             int center_x, int center_y,
-                                            int size_x, int size_y) {
+                                            int size_x, int size_y,
+                                            double theta) {
   const double hx = size_x / 2.0 + 1e-6;
   const double hy = size_y / 2.0 + 1e-6;
+  const double c = std::cos(theta);
+  const double s = std::sin(theta);
   std::vector<double> w(xs.size());
 
   for (size_t i = 0; i < xs.size(); ++i) {
-    const double dx = (xs[i] - center_x) / hx;
-    const double dy = (ys[i] - center_y) / hy;
+    const double ox = xs[i] - center_x;
+    const double oy = ys[i] - center_y;
+    // Rotate the pixel offset into the box's local frame so the falloff
+    // follows a rotated 2D box instead of its axis-aligned envelope.
+    const double dx = (ox * c + oy * s) / hx;
+    const double dy = (-ox * s + oy * c) / hy;
     const double d = std::sqrt(dx * dx + dy * dy);
     w[i] = std::max(std::exp(-0.5 * std::pow(d / 0.8, 2.0)), 0.3);
   }
@@ -773,6 +847,10 @@ AxisBounds compute_axis_bounds(const std::vector<double> &val3,
                                double clip_lo, double clip_hi) {
   const size_t n = val3.size();
 
+  if (n == 0) {
+    return {0.0, 0.0, 0.0};
+  }
+
   if (n < 4) {
     const auto mm = std::minmax_element(val3.begin(), val3.end());
     return {median(val3), *mm.first, *mm.second};
@@ -801,7 +879,12 @@ AxisBounds compute_axis_bounds(const std::vector<double> &val3,
       for (auto &c : cum_weights) c /= cum_weights.back();
     }
   }
-  const double med = val3[idx[weighted_searchsorted(cum_weights, 0.5)]];
+  // With all-zero weights the normalized cumulative array is all zeros and
+  // weighted_searchsorted() would return end(), indexing past idx. Fall back
+  // to the unweighted median in that case.
+  const double med = (cum_weights.back() > 0.0)
+                         ? val3[idx[weighted_searchsorted(cum_weights, 0.5)]]
+                         : median(val3);
 
   std::vector<double> dev(n);
 
@@ -864,6 +947,19 @@ std::optional<yolo_msgs::msg::BoundingBox3D> convert_bb_to_3d(
     const cv::Mat &depth_image, const sensor_msgs::msg::CameraInfo &depth_info,
     const yolo_msgs::msg::Detection &detection, int depth_units_divisor,
     const OrientationParams &orient_params, OrientationState *orient_state) {
+  if (depth_image.empty()) {
+    return std::nullopt;
+  }
+
+  // Back-projection is only valid when the intrinsics describe the depth image
+  // that is being sampled. Zero width/height means the driver did not populate
+  // them, so the check is skipped in that case.
+  if (depth_info.width != 0 && depth_info.height != 0 &&
+      (depth_info.width != static_cast<uint32_t>(depth_image.cols) ||
+       depth_info.height != static_cast<uint32_t>(depth_image.rows))) {
+    return std::nullopt;
+  }
+
   const int center_x = static_cast<int>(detection.bbox.center.position.x);
   const int center_y = static_cast<int>(detection.bbox.center.position.y);
   const int size_x = static_cast<int>(detection.bbox.size.x);
@@ -889,8 +985,8 @@ std::optional<yolo_msgs::msg::BoundingBox3D> convert_bb_to_3d(
 
   // Weight the samples by their distance from the bbox centre so that
   // background/occluding pixels at the edges weigh less.
-  const std::vector<double> weights =
-      compute_spatial_weights(xs, ys, center_x, center_y, size_x, size_y);
+  const std::vector<double> weights = compute_spatial_weights(
+      xs, ys, center_x, center_y, size_x, size_y, detection.bbox.center.theta);
 
   // Robust, depth-statistics based bounding box (position + per-axis extent).
   const DepthBounds db = compute_depth_bounds_weighted(depths, weights);
@@ -987,6 +1083,7 @@ std::optional<yolo_msgs::msg::BoundingBox3D> convert_bb_to_3d(
         const Point3 center3{wb.center, hb.center, db.center};
         const Point3 axes[3] = {xa, ya, n}; // R columns
         std::array<double, 3> half_extents{};
+        std::array<double, 3> axis_offsets{};
         bool ok = true;
 
         for (int axis = 0; axis < 3; ++axis) {
@@ -1003,8 +1100,14 @@ std::optional<yolo_msgs::msg::BoundingBox3D> convert_bb_to_3d(
           const auto lo_hi = weighted_percentiles(proj, cw, 0.02, 0.98);
           half_extents[axis] =
               std::max((lo_hi.second - lo_hi.first) / 2.0, 0.01);
+          // The projection range is relative to center3. Its midpoint is the
+          // offset of the true box center along this axis; without it an
+          // asymmetric point distribution (occlusion, a triangular footprint)
+          // leaves the OBB visibly off-centre.
+          axis_offsets[axis] = (lo_hi.first + lo_hi.second) / 2.0;
 
-          if (!std::isfinite(half_extents[axis]) || half_extents[axis] <= 0.0) {
+          if (!std::isfinite(half_extents[axis]) ||
+              !std::isfinite(axis_offsets[axis]) || half_extents[axis] <= 0.0) {
             ok = false;
             break;
           }
@@ -1014,6 +1117,19 @@ std::optional<yolo_msgs::msg::BoundingBox3D> convert_bb_to_3d(
           bbox3d.size.x = 2.0 * half_extents[0];
           bbox3d.size.y = 2.0 * half_extents[1];
           bbox3d.size.z = 2.0 * half_extents[2];
+
+          Point3 box_center = center3;
+
+          for (int axis = 0; axis < 3; ++axis) {
+            for (int component = 0; component < 3; ++component) {
+              box_center[component] +=
+                  axes[axis][component] * axis_offsets[axis];
+            }
+          }
+
+          bbox3d.center.position.x = box_center[0];
+          bbox3d.center.position.y = box_center[1];
+          bbox3d.center.position.z = box_center[2];
 
           // R (row-major) with columns = [xa, ya, n]; a proper rotation.
           const double R[9] = {xa[0], ya[0], n[0],  xa[1], ya[1],
@@ -1034,26 +1150,59 @@ std::optional<yolo_msgs::msg::BoundingBox3D> convert_bb_to_3d(
 yolo_msgs::msg::KeyPoint3DArray convert_keypoints_to_3d(
     const cv::Mat &depth_image, const sensor_msgs::msg::CameraInfo &depth_info,
     const yolo_msgs::msg::Detection &detection, int depth_units_divisor) {
+  yolo_msgs::msg::KeyPoint3DArray keypoints3d;
+
   const auto &k = depth_info.k;
   const double fx = k[0], fy = k[4], px = k[2], py = k[5];
 
-  yolo_msgs::msg::KeyPoint3DArray keypoints3d;
+  if (depth_image.empty() || fx == 0.0 || fy == 0.0) {
+    return keypoints3d;
+  }
+
+  // Clamp against the actual image, not CameraInfo.width/height: some drivers
+  // publish zero there, and std::clamp(v, 0, -1) is undefined behaviour.
+  const int rows = depth_image.rows;
+  const int cols = depth_image.cols;
 
   for (const auto &kp : detection.keypoints.data) {
-    // Clamp the 2D keypoint into the image (the row index is the y pixel).
-    const int u = std::clamp(static_cast<int>(kp.point.y), 0,
-                             static_cast<int>(depth_info.height) - 1);
-    const int v = std::clamp(static_cast<int>(kp.point.x), 0,
-                             static_cast<int>(depth_info.width) - 1);
+    const int col =
+        std::clamp(static_cast<int>(std::lround(kp.point.x)), 0, cols - 1);
+    const int row =
+        std::clamp(static_cast<int>(std::lround(kp.point.y)), 0, rows - 1);
 
-    const double depth = depth_at_pixel(depth_image, u, v, depth_units_divisor);
+    // Sample a 3x3 neighbourhood and take the median of the valid depths. A
+    // single pixel can fall into a depth hole or carry sensor noise, which
+    // produces large keypoint errors; the median rejects both.
+    std::vector<double> neighbourhood;
+    neighbourhood.reserve(9);
+
+    for (int dv = -1; dv <= 1; ++dv) {
+      for (int du = -1; du <= 1; ++du) {
+        const double d = depth_at_pixel(depth_image, row + dv, col + du,
+                                        depth_units_divisor);
+
+        if (std::isfinite(d) && d > 0.0) {
+          neighbourhood.push_back(d);
+        }
+      }
+    }
+
+    if (neighbourhood.empty()) {
+      continue;
+    }
+
+    const double depth = median(neighbourhood);
 
     if (!std::isfinite(depth) || depth <= 0.0) {
       continue;
     }
 
-    const double x = depth * (v - px) / fx;
-    const double y = depth * (u - py) / fy;
+    const double x = depth * (col - px) / fx;
+    const double y = depth * (row - py) / fy;
+
+    if (!std::isfinite(x) || !std::isfinite(y)) {
+      continue;
+    }
 
     yolo_msgs::msg::KeyPoint3D kp3d;
     kp3d.id = kp.id;
@@ -1097,29 +1246,22 @@ transform_3d_box(const yolo_msgs::msg::BoundingBox3D &bbox,
   out.center.position.y = position[1] + translation[1];
   out.center.position.z = position[2] + translation[2];
 
-  // Orientation: compose the box orientation with the frame rotation. An
-  // axis-aligned box (identity orientation in the source frame) keeps its
-  // extents rotated as before; an oriented box carries its size in its own
-  // local frame, so the size is left untouched and the composed quaternion
-  // describes the rotation.
+  // Orientation: compose the box orientation with the frame rotation. The
+  // size is expressed in the box's own local frame, so a rigid transform
+  // leaves it untouched; the composed quaternion carries the frame rotation.
+  // This also holds for an axis-aligned box (identity orientation), which
+  // becomes an oriented box in the target frame. Rotating the size vector
+  // component-wise instead would only be correct for 90-degree axis
+  // permutations and would underestimate the extents for arbitrary rotations.
   const std::array<double, 4> q_bbox{
       out.center.orientation.w, out.center.orientation.x,
       out.center.orientation.y, out.center.orientation.z};
-
-  if (quat_is_identity(q_bbox)) {
-    const auto size =
-        qv_mult(rotation, {bbox.size.x, bbox.size.y, bbox.size.z});
-    out.size.x = std::abs(size[0]);
-    out.size.y = std::abs(size[1]);
-    out.size.z = std::abs(size[2]);
-  } else {
-    const auto q_new = quat_normalize(quat_multiply(rotation, q_bbox));
-    out.center.orientation.x = q_new[1];
-    out.center.orientation.y = q_new[2];
-    out.center.orientation.z = q_new[3];
-    out.center.orientation.w = q_new[0];
-    out.size = bbox.size;
-  }
+  const auto q_new = quat_normalize(quat_multiply(rotation, q_bbox));
+  out.center.orientation.x = q_new[1];
+  out.center.orientation.y = q_new[2];
+  out.center.orientation.z = q_new[3];
+  out.center.orientation.w = q_new[0];
+  out.size = bbox.size;
 
   return out;
 }

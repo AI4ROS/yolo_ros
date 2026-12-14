@@ -30,9 +30,11 @@
 
 #include <opencv2/core.hpp>
 
+#include "geometry_msgs/msg/transform_stamped.hpp"
 #include "pluginlib/class_list_macros.hpp"
 #include "rclcpp/logging.hpp"
 #include "rclcpp/qos.hpp"
+#include "rclcpp/time.hpp"
 
 #if __has_include("tf2/exceptions.hpp")
 #include "tf2/exceptions.hpp"
@@ -69,6 +71,9 @@ void Detect3DPlugin::get_params(const rclcpp_lifecycle::LifecycleNode &node,
 bool Detect3DPlugin::setup(PluginContext &ctx) {
   this->context_ = std::make_unique<PluginContext>(PluginContext{ctx});
   this->cameras_.clear();
+  // Drop per-track PCA sign caches from a previous configure so stale track
+  // ids cannot influence a fresh pipeline.
+  this->orientation_states_.clear();
 
   for (const auto &camera : ctx.cameras) {
     if (!camera.has_depth) {
@@ -155,7 +160,48 @@ std::vector<yolo_msgs::msg::Detection> Detect3DPlugin::process_detections(
     return new_detections;
   }
 
-  auto transform = this->get_transform(frame->header.frame_id);
+  // The 2D boxes and mask polygons are expressed in RGB pixels. Directly
+  // indexing a differently sized depth image would silently produce wrong 3D
+  // boxes, so require an aligned depth image (same resolution as RGB).
+  if (frame->rgb != nullptr &&
+      (depth_image.cols != static_cast<int>(frame->rgb->width) ||
+       depth_image.rows != static_cast<int>(frame->rgb->height))) {
+    RCLCPP_WARN_ONCE(
+        this->context_->logger,
+        "depth image is %dx%d but the RGB image is %ux%u; 3D lifting requires "
+        "an aligned depth image with the same resolution",
+        depth_image.cols, depth_image.rows, frame->rgb->width,
+        frame->rgb->height);
+    return new_detections;
+  }
+
+  // The intrinsics must describe the depth image being sampled.
+  if (frame->depth_info->width != 0 && frame->depth_info->height != 0 &&
+      (frame->depth_info->width != static_cast<uint32_t>(depth_image.cols) ||
+       frame->depth_info->height != static_cast<uint32_t>(depth_image.rows))) {
+    RCLCPP_WARN_ONCE(
+        this->context_->logger,
+        "depth CameraInfo is %ux%u but the depth image is %dx%d; 3D lifting "
+        "requires matching intrinsics",
+        frame->depth_info->width, frame->depth_info->height, depth_image.cols,
+        depth_image.rows);
+    return new_detections;
+  }
+
+  // The 3D points are expressed in the depth camera frame, which is the frame
+  // of the depth image/CameraInfo, not necessarily the RGB header frame.
+  std::string source_frame = frame->depth_info->header.frame_id;
+
+  if (source_frame.empty() && frame->depth) {
+    source_frame = frame->depth->header.frame_id;
+  }
+
+  if (source_frame.empty()) {
+    source_frame = frame->header.frame_id;
+  }
+
+  auto transform =
+      this->get_transform(source_frame, frame->depth_info->header.stamp);
 
   if (!transform) {
     return new_detections;
@@ -193,28 +239,40 @@ std::vector<yolo_msgs::msg::Detection> Detect3DPlugin::process_detections(
 }
 
 std::optional<std::pair<std::array<double, 3>, std::array<double, 4>>>
-Detect3DPlugin::get_transform(const std::string &frame_id) {
+Detect3DPlugin::get_transform(const std::string &frame_id,
+                              const builtin_interfaces::msg::Time &stamp) {
   if (this->context_ == nullptr || this->context_->tf_buffer == nullptr) {
     return std::nullopt;
   }
 
+  geometry_msgs::msg::TransformStamped transform;
+
   try {
-    // Zero time = latest available transform (same as the Python node).
-    const auto transform = this->context_->tf_buffer->lookupTransform(
-        this->target_frame_, frame_id, tf2::TimePointZero);
-
-    std::array<double, 3> translation{transform.transform.translation.x,
-                                      transform.transform.translation.y,
-                                      transform.transform.translation.z};
-    std::array<double, 4> rotation{
-        transform.transform.rotation.w, transform.transform.rotation.x,
-        transform.transform.rotation.y, transform.transform.rotation.z};
-
-    return std::make_pair(translation, rotation);
-  } catch (const tf2::TransformException &ex) {
-    RCLCPP_ERROR(this->context_->logger, "Could not transform: %s", ex.what());
-    return std::nullopt;
+    // Prefer the transform at the depth sample time so a moving camera is
+    // handled correctly. A zero stamp is treated as "latest" by tf2.
+    transform = this->context_->tf_buffer->lookupTransform(
+        this->target_frame_, frame_id, rclcpp::Time(stamp));
+  } catch (const tf2::TransformException &) {
+    try {
+      // Fall back to the latest available transform (the historical behaviour)
+      // when the buffer has no sample at the requested time.
+      transform = this->context_->tf_buffer->lookupTransform(
+          this->target_frame_, frame_id, tf2::TimePointZero);
+    } catch (const tf2::TransformException &ex) {
+      RCLCPP_ERROR(this->context_->logger, "Could not transform: %s",
+                   ex.what());
+      return std::nullopt;
+    }
   }
+
+  std::array<double, 3> translation{transform.transform.translation.x,
+                                    transform.transform.translation.y,
+                                    transform.transform.translation.z};
+  std::array<double, 4> rotation{
+      transform.transform.rotation.w, transform.transform.rotation.x,
+      transform.transform.rotation.y, transform.transform.rotation.z};
+
+  return std::make_pair(translation, rotation);
 }
 
 } // namespace yolo_ros

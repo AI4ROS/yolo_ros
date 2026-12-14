@@ -33,6 +33,7 @@
 #include <utility>
 #include <vector>
 
+#include "builtin_interfaces/msg/time.hpp"
 #include "yolo_msgs/msg/detection_array.hpp"
 #include "yolo_ros/3d/depth_utils.hpp"
 #include "yolo_ros/blackboard/channel_sync.hpp"
@@ -106,10 +107,13 @@ private:
 
   /// @brief Look up the transform from @p frame_id to `target_frame`.
   /// @param frame_id Source frame of the lookup.
+  /// @param stamp Time of the depth sample; the latest transform is used as a
+  /// fallback when the buffer has no sample at that time.
   /// @return (translation, rotation), each as (x, y, z) and (w, x, y, z), or
   /// std::nullopt when tf2 is unavailable or the lookup fails.
   std::optional<std::pair<std::array<double, 3>, std::array<double, 4>>>
-  get_transform(const std::string &frame_id);
+  get_transform(const std::string &frame_id,
+                const builtin_interfaces::msg::Time &stamp);
 
   /// @brief Plugin context copied from setup().
   std::unique_ptr<PluginContext> context_;

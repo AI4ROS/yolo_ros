@@ -108,11 +108,14 @@ double weighted_mean(const std::vector<double> &v,
 /// @param[in] center_y Bounding-box center y.
 /// @param[in] size_x Bounding-box width.
 /// @param[in] size_y Bounding-box height.
+/// @param[in] theta 2D box rotation in radians (OBB models); the falloff is
+/// computed in the rotated box's local frame.
 /// @return One spatial weight per input point.
 std::vector<double> compute_spatial_weights(const std::vector<int> &xs,
                                             const std::vector<int> &ys,
                                             int center_x, int center_y,
-                                            int size_x, int size_y);
+                                            int size_x, int size_y,
+                                            double theta = 0.0);
 
 /// @brief Depth extent along the camera z axis.
 struct DepthBounds {
@@ -211,11 +214,11 @@ std::array<double, 3> qv_mult(const std::array<double, 4> &q,
 
 /// @brief Apply a rigid transform (translation + rotation) to a 3D box.
 ///
-/// The position is rotated and translated, the orientation quaternion is
-/// composed with the frame rotation. An axis-aligned box (identity orientation
-/// in the source frame) keeps identity and its extents are rotated; an oriented
-/// box keeps its local-frame size (the composed orientation carries the
-/// rotation).
+/// The position is rotated and translated, and the orientation quaternion is
+/// composed with the frame rotation. The size is expressed in the box's own
+/// local frame, so it is left unchanged: an axis-aligned box (identity
+/// orientation in the source frame) becomes an oriented box in the target
+/// frame, with the frame rotation as its orientation.
 /// @param[in] bbox Box to transform.
 /// @param[in] translation Frame translation.
 /// @param[in] rotation Frame rotation as (w, x, y, z).

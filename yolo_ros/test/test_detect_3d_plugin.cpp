@@ -90,6 +90,19 @@ make_depth32f(int32_t sec, const std::string &frame, float metres) {
   return depth;
 }
 
+std::shared_ptr<sensor_msgs::msg::Image>
+make_rgb8(int32_t sec, const std::string &frame, int width, int height) {
+  auto image = std::make_shared<sensor_msgs::msg::Image>();
+  image->header.stamp.sec = sec;
+  image->header.frame_id = frame;
+  image->height = static_cast<uint32_t>(height);
+  image->width = static_cast<uint32_t>(width);
+  image->encoding = "rgb8";
+  image->step = static_cast<uint32_t>(width * 3);
+  image->data.assign(static_cast<std::size_t>(height) * image->step, 0);
+  return image;
+}
+
 std::shared_ptr<sensor_msgs::msg::CameraInfo>
 make_info(int32_t sec, const std::string &frame) {
   auto info = std::make_shared<sensor_msgs::msg::CameraInfo>();
@@ -385,4 +398,202 @@ TEST_F(Detect3DPluginTest, Depth32Fc1LiftsInMetres) {
   ASSERT_EQ(out->detections[0].bbox3d.frame_id, "base_link");
   EXPECT_LT(std::abs(out->detections[0].bbox3d.center.position.z - 1.5), 0.05);
   EXPECT_LT(std::abs(out->detections[0].bbox3d.center.position.x - 0.5), 0.05);
+}
+
+TEST_F(Detect3DPluginTest, UsesDepthFrameForTransform) {
+  auto node = std::make_shared<rclcpp_lifecycle::LifecycleNode>(
+      "detect3d_depth_frame_test");
+  auto clock = node->get_clock();
+  yolo_ros::Blackboard blackboard;
+  yolo_ros::TopicRegistry topics;
+  tf2_ros::Buffer tf_buffer(clock);
+
+  geometry_msgs::msg::TransformStamped rgb_transform;
+  rgb_transform.header.stamp = clock->now();
+  rgb_transform.header.frame_id = "base_link";
+  rgb_transform.child_frame_id = "rgb_frame";
+  rgb_transform.transform.rotation.w = 1.0;
+  rgb_transform.transform.translation.x = 100.0;
+  tf_buffer.setTransform(rgb_transform, "test", true);
+
+  geometry_msgs::msg::TransformStamped depth_transform;
+  depth_transform.header.stamp = clock->now();
+  depth_transform.header.frame_id = "base_link";
+  depth_transform.child_frame_id = "depth_frame";
+  depth_transform.transform.rotation.w = 1.0;
+  depth_transform.transform.translation.x = 0.5;
+  tf_buffer.setTransform(depth_transform, "test", true);
+
+  yolo_ros::Detect3DPlugin plugin;
+  plugin.declare_params(*node, "d3d.");
+  plugin.get_params(*node, "d3d.");
+
+  yolo_ros::PluginContext context{blackboard,
+                                  topics,
+                                  node->get_logger(),
+                                  clock,
+                                  &tf_buffer,
+                                  "d3d",
+                                  {{"cam0", "cam0", "cam0/detections", true}}};
+  ASSERT_TRUE(plugin.setup(context));
+  ASSERT_TRUE(plugin.activate());
+
+  auto output_reader = blackboard.subscribe<yolo_msgs::msg::DetectionArray>(
+      "cam0/detections_3d", 4);
+
+  auto frame = std::make_shared<yolo_ros::CameraFrame>();
+  frame->header.stamp.sec = 70;
+  frame->header.frame_id = "rgb_frame";
+  frame->rgb = make_rgb8(70, "rgb_frame", 4, 4);
+  frame->depth = make_depth16u(70, "depth_frame", 1000);
+  frame->depth_info = make_info(70, "depth_frame");
+
+  std::atomic<bool> stop{false};
+  std::thread worker([&plugin, &stop] { plugin.run(stop); });
+  std::this_thread::sleep_for(20ms);
+  blackboard.publish<yolo_ros::CameraFrame>("cam0", frame);
+  blackboard.publish<yolo_msgs::msg::DetectionArray>(
+      "cam0/detections", make_detections(70, "rgb_frame"));
+
+  std::shared_ptr<const yolo_msgs::msg::DetectionArray> out;
+  const bool received = output_reader.wait(out, 1000ms);
+  stop = true;
+  blackboard.wake_all();
+  worker.join();
+  plugin.deactivate();
+
+  ASSERT_TRUE(received);
+  ASSERT_EQ(out->detections.size(), 1u);
+  // The 3D points are expressed in the depth camera frame, so the transform
+  // must be looked up from the depth CameraInfo frame, not the RGB header.
+  EXPECT_LT(std::abs(out->detections[0].bbox3d.center.position.x - 0.5), 0.05);
+}
+
+TEST_F(Detect3DPluginTest, UsesDepthStampForTransform) {
+  auto node = std::make_shared<rclcpp_lifecycle::LifecycleNode>(
+      "detect3d_depth_stamp_test");
+  auto clock = node->get_clock();
+  yolo_ros::Blackboard blackboard;
+  yolo_ros::TopicRegistry topics;
+  tf2_ros::Buffer tf_buffer(clock);
+
+  geometry_msgs::msg::TransformStamped stamped;
+  stamped.header.stamp.sec = 90;
+  stamped.header.frame_id = "base_link";
+  stamped.child_frame_id = "camera";
+  stamped.transform.rotation.w = 1.0;
+  stamped.transform.translation.x = 0.5;
+  tf_buffer.setTransform(stamped, "test", false);
+
+  geometry_msgs::msg::TransformStamped latest;
+  latest.header.stamp = clock->now();
+  latest.header.frame_id = "base_link";
+  latest.child_frame_id = "camera";
+  latest.transform.rotation.w = 1.0;
+  latest.transform.translation.x = 100.0;
+  tf_buffer.setTransform(latest, "test", false);
+
+  yolo_ros::Detect3DPlugin plugin;
+  plugin.declare_params(*node, "d3d.");
+  plugin.get_params(*node, "d3d.");
+
+  yolo_ros::PluginContext context{blackboard,
+                                  topics,
+                                  node->get_logger(),
+                                  clock,
+                                  &tf_buffer,
+                                  "d3d",
+                                  {{"cam0", "cam0", "cam0/detections", true}}};
+  ASSERT_TRUE(plugin.setup(context));
+  ASSERT_TRUE(plugin.activate());
+
+  auto output_reader = blackboard.subscribe<yolo_msgs::msg::DetectionArray>(
+      "cam0/detections_3d", 4);
+
+  auto frame = std::make_shared<yolo_ros::CameraFrame>();
+  frame->header.stamp.sec = 90;
+  frame->header.frame_id = "camera";
+  frame->rgb = make_rgb8(90, "camera", 4, 4);
+  frame->depth = make_depth16u(90, "camera", 1000);
+  frame->depth_info = make_info(90, "camera");
+
+  std::atomic<bool> stop{false};
+  std::thread worker([&plugin, &stop] { plugin.run(stop); });
+  std::this_thread::sleep_for(20ms);
+  blackboard.publish<yolo_ros::CameraFrame>("cam0", frame);
+  blackboard.publish<yolo_msgs::msg::DetectionArray>(
+      "cam0/detections", make_detections(90, "camera"));
+
+  std::shared_ptr<const yolo_msgs::msg::DetectionArray> out;
+  const bool received = output_reader.wait(out, 1000ms);
+  stop = true;
+  blackboard.wake_all();
+  worker.join();
+  plugin.deactivate();
+
+  ASSERT_TRUE(received);
+  ASSERT_EQ(out->detections.size(), 1u);
+  // The transform at the depth stamp (x = 0.5) must win over the latest one
+  // (x = 100); otherwise a moving camera would bias every 3D box.
+  EXPECT_LT(std::abs(out->detections[0].bbox3d.center.position.x - 0.5), 0.05);
+}
+
+TEST_F(Detect3DPluginTest, RejectsMismatchedDepthAndRgbSizes) {
+  auto node = std::make_shared<rclcpp_lifecycle::LifecycleNode>(
+      "detect3d_size_mismatch_test");
+  auto clock = node->get_clock();
+  yolo_ros::Blackboard blackboard;
+  yolo_ros::TopicRegistry topics;
+  tf2_ros::Buffer tf_buffer(clock);
+
+  geometry_msgs::msg::TransformStamped transform;
+  transform.header.stamp = clock->now();
+  transform.header.frame_id = "base_link";
+  transform.child_frame_id = "camera";
+  transform.transform.rotation.w = 1.0;
+  transform.transform.translation.x = 0.5;
+  tf_buffer.setTransform(transform, "test", true);
+
+  yolo_ros::Detect3DPlugin plugin;
+  plugin.declare_params(*node, "d3d.");
+  plugin.get_params(*node, "d3d.");
+
+  yolo_ros::PluginContext context{blackboard,
+                                  topics,
+                                  node->get_logger(),
+                                  clock,
+                                  &tf_buffer,
+                                  "d3d",
+                                  {{"cam0", "cam0", "cam0/detections", true}}};
+  ASSERT_TRUE(plugin.setup(context));
+  ASSERT_TRUE(plugin.activate());
+
+  auto output_reader = blackboard.subscribe<yolo_msgs::msg::DetectionArray>(
+      "cam0/detections_3d", 4);
+
+  auto frame = std::make_shared<yolo_ros::CameraFrame>();
+  frame->header.stamp.sec = 80;
+  frame->header.frame_id = "camera";
+  frame->rgb = make_rgb8(80, "camera", 8, 8);
+  frame->depth = make_depth16u(80, "camera", 1000);
+  frame->depth_info = make_info(80, "camera");
+
+  std::atomic<bool> stop{false};
+  std::thread worker([&plugin, &stop] { plugin.run(stop); });
+  std::this_thread::sleep_for(20ms);
+  blackboard.publish<yolo_ros::CameraFrame>("cam0", frame);
+  blackboard.publish<yolo_msgs::msg::DetectionArray>(
+      "cam0/detections", make_detections(80, "camera"));
+
+  std::shared_ptr<const yolo_msgs::msg::DetectionArray> out;
+  const bool received = output_reader.wait(out, 1000ms);
+  stop = true;
+  blackboard.wake_all();
+  worker.join();
+  plugin.deactivate();
+
+  ASSERT_TRUE(received);
+  // The 2D box is expressed in RGB pixels; indexing a differently sized depth
+  // image would silently produce a wrong 3D box, so the plugin must skip it.
+  EXPECT_EQ(out->detections.size(), 0u);
 }

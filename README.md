@@ -268,7 +268,7 @@ Runnable launch commands for each task (detection, segmentation, pose, OBB and c
 
 A camera gets a depth stream by setting both `depth.topic` and `depth.info_topic` in its block; `CameraStreams` then synchronizes its RGB, depth and `CameraInfo` into one `CameraFrame`. Adding `detection3d` (class `yolo_ros/Detect3DPlugin`) to the `plugins` chain synchronizes that frame with the upstream 2D detections and publishes `<cam>/detections_3d`. Cameras selected by `detection3d` must have depth and must also be selected by the plugin whose detections it lifts (tracking, or detection when tracking is omitted), and `detection3d` must come after that plugin. The shipped `config/yolo.yaml` already includes `detection3d` over a depth camera; for RGB-only setups remove the depth fields and the `detection3d` entry.
 
-For segmentation the depth ROI is driven by the mask polygon; for pose the 2D keypoints are back-projected to 3D (`<cam>/debug_kp_markers`). The 3D plugin can also estimate the orientation of each box (an oriented bounding box fit by PCA to a strided depth sample) when `orientation.enable` is set. When enabled, `detections_3d` carries a non-identity quaternion in each box's `center.orientation` and the box `size` is expressed along the object's own axes.
+For segmentation the depth ROI is driven by the mask polygon; for pose the 2D keypoints are back-projected to 3D (`<cam>/debug_kp_markers`). The 3D plugin can also estimate the orientation of each box (an oriented bounding box fit by PCA to a strided depth sample) when `orientation.enable` is set. The published box orientation is always the camera-to-target frame rotation composed with the box's local orientation, and the box `size` is expressed along the box's own axes; when orientation estimation is enabled, those axes follow the object's estimated PCA frame. The depth image must be registered/aligned to the RGB image (same resolution) and its `CameraInfo` must describe that depth image; otherwise the plugin skips the frame and logs a warning instead of publishing a wrong box.
 
 ### Multi-camera pipelines
 
@@ -419,14 +419,14 @@ The defaults target the VENTUNO Q, QCS8275 / HTP v75:
 
 CoreML is macOS-only. The official macOS ONNX Runtime tarball downloaded by `yolo_onnxruntime_vendor` includes the CoreML EP, so no extra build step is needed; a source build with `--ep coreml` is only required for a custom ONNX Runtime version or an offline install (see the [build guide](docs/build.md#coreml-macos-onnx-runtime-build)). CoreML can be selected by `auto` or requested explicitly with `provider: coreml`. The CoreML EP ignores the `device` ordinal and uses the flags below.
 
-| Parameter                            | CLI argument                          | Default | Description                                                                                                                   |
-| ------------------------------------ | ------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `coreml.use_cpu_only`                | `coreml_use_cpu_only`                 | `false` | Run CoreML on the CPU only; useful as a reference/precision check, but slower.                                                |
-| `coreml.enable_on_subgraph`          | `coreml_enable_on_subgraph`           | `false` | Allow the CoreML EP to take subgraphs rather than only the top-level graph.                                                   |
-| `coreml.only_enable_device_with_ane` | `coreml_only_enable_device_with_ane`  | `false` | Only enable CoreML on Apple devices with a Neural Engine.                                                                     |
-| `coreml.only_allow_static_input_shapes` | `coreml_only_allow_static_input_shapes` | `false` | Only take nodes with static input shapes (requires ONNX Runtime 1.16+). |
-| `coreml.create_mlprogram`            | `coreml_create_mlprogram`             | `true`  | Create an MLProgram (requires ONNX Runtime 1.18+ and Core ML 5+); earlier versions use the NeuralNetwork format. |
-| `coreml.use_cpu_and_gpu`             | `coreml_use_cpu_and_gpu`              | `false` | Use CPU + GPU and exclude the Neural Engine (requires ONNX Runtime 1.20+). |
+| Parameter                               | CLI argument                            | Default | Description                                                                                                      |
+| --------------------------------------- | --------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------- |
+| `coreml.use_cpu_only`                   | `coreml_use_cpu_only`                   | `false` | Run CoreML on the CPU only; useful as a reference/precision check, but slower.                                   |
+| `coreml.enable_on_subgraph`             | `coreml_enable_on_subgraph`             | `false` | Allow the CoreML EP to take subgraphs rather than only the top-level graph.                                      |
+| `coreml.only_enable_device_with_ane`    | `coreml_only_enable_device_with_ane`    | `false` | Only enable CoreML on Apple devices with a Neural Engine.                                                        |
+| `coreml.only_allow_static_input_shapes` | `coreml_only_allow_static_input_shapes` | `false` | Only take nodes with static input shapes (requires ONNX Runtime 1.16+).                                          |
+| `coreml.create_mlprogram`               | `coreml_create_mlprogram`               | `true`  | Create an MLProgram (requires ONNX Runtime 1.18+ and Core ML 5+); earlier versions use the NeuralNetwork format. |
+| `coreml.use_cpu_and_gpu`                | `coreml_use_cpu_and_gpu`                | `false` | Use CPU + GPU and exclude the Neural Engine (requires ONNX Runtime 1.20+).                                       |
 
 If the ONNX Runtime version is too old for `coreml.only_allow_static_input_shapes` or `coreml.use_cpu_and_gpu`, the node logs an error and initializes CoreML without that option.
 

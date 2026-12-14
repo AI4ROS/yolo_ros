@@ -71,6 +71,17 @@ TEST(Stats, SpatialWeightsCenterIsMaxAndFloorHolds) {
   EXPECT_NEAR(sym[0], sym[1], 1e-12);
 }
 
+TEST(Stats, SpatialWeightsFollowRotatedBox) {
+  // With theta = pi/2 the box's width axis runs along y. A point half a width
+  // above the centre sits on the local x axis (normalized distance 1), so its
+  // weight is the Gaussian value, not the 0.3 floor it would get from the
+  // axis-aligned envelope (normalized distance 4).
+  constexpr double pi = 3.14159265358979323846;
+  const auto w = compute_spatial_weights({50}, {90}, 50, 50, 80, 20, pi / 2.0);
+  ASSERT_EQ(w.size(), 1u);
+  EXPECT_NEAR(w[0], std::exp(-0.5 * std::pow(1.0 / 0.8, 2.0)), 1e-6);
+}
+
 TEST(Stats, DepthBoundsOrdering) {
   const std::vector<double> depth = {1.00, 1.01, 1.02, 1.03, 1.04,
                                      1.05, 1.06, 1.07, 1.08, 1.09};
@@ -115,6 +126,22 @@ TEST(Stats, AxisBoundsSmallSample) {
   EXPECT_DOUBLE_EQ(b.center, 2.0);
   EXPECT_DOUBLE_EQ(b.min, 1.0);
   EXPECT_DOUBLE_EQ(b.max, 3.0);
+}
+
+TEST(Stats, AxisBoundsEmptyIsSafe) {
+  const auto b = compute_axis_bounds({}, {}, 4.5, 0.06, 0.50);
+  EXPECT_DOUBLE_EQ(b.center, 0.0);
+  EXPECT_DOUBLE_EQ(b.min, 0.0);
+  EXPECT_DOUBLE_EQ(b.max, 0.0);
+}
+
+TEST(Stats, AxisBoundsZeroWeightsIsSafe) {
+  const std::vector<double> val = {1.0, 2.0, 3.0, 4.0};
+  const std::vector<double> w(val.size(), 0.0);
+  const auto b = compute_axis_bounds(val, w, 4.5, 0.06, 0.50);
+  EXPECT_NEAR(b.center, 2.5, 1e-9);
+  EXPECT_NEAR(b.min, 1.0, 1e-9);
+  EXPECT_NEAR(b.max, 4.0, 1e-9);
 }
 
 TEST(Pixel, DepthAtPixel16UC1And32FC1) {
@@ -204,6 +231,56 @@ TEST(Lifting, KeypointsSkipInvalidDepth) {
   EXPECT_TRUE(convert_keypoints_to_3d(depth, info, det, 1000).data.empty());
 }
 
+TEST(Lifting, KeypointsUseImageDimensionsWhenCameraInfoSizeIsZero) {
+  cv::Mat depth(100, 100, CV_32FC1, cv::Scalar(2.0f));
+  // Some CameraInfo publishers leave width/height at zero. Clamping must use
+  // the depth image dimensions, not (0 - 1), which is undefined for
+  // std::clamp().
+  const auto info = make_camera(0, 0, 100.0, 100.0, 50.0, 50.0);
+  yolo_msgs::msg::Detection det;
+  yolo_msgs::msg::KeyPoint2D kp;
+  kp.id = 1;
+  kp.point.x = 50.0;
+  kp.point.y = 50.0;
+  kp.score = 0.9f;
+  det.keypoints.data.push_back(kp);
+
+  const auto kp3d = convert_keypoints_to_3d(depth, info, det, 1000);
+  ASSERT_EQ(kp3d.data.size(), 1u);
+  EXPECT_NEAR(kp3d.data[0].point.z, 2.0, 1e-6);
+}
+
+TEST(Lifting, KeypointsRejectZeroFocalLength) {
+  cv::Mat depth(100, 100, CV_32FC1, cv::Scalar(2.0f));
+  const auto info = make_camera(100, 100, 0.0, 100.0, 50.0, 50.0);
+  yolo_msgs::msg::Detection det;
+  yolo_msgs::msg::KeyPoint2D kp;
+  kp.id = 1;
+  kp.point.x = 60.0;
+  kp.point.y = 50.0;
+  det.keypoints.data.push_back(kp);
+
+  // A zero focal length would divide by zero and publish inf/NaN coordinates.
+  EXPECT_TRUE(convert_keypoints_to_3d(depth, info, det, 1000).data.empty());
+}
+
+TEST(Lifting, KeypointsUseNeighborhoodMedian) {
+  cv::Mat depth(5, 5, CV_32FC1, cv::Scalar(2.0f));
+  // A single-pixel outlier at the keypoint must not leak into the 3D point.
+  depth.at<float>(2, 2) = 10.0f;
+  const auto info = make_camera(5, 5, 100.0, 100.0, 2.0, 2.0);
+  yolo_msgs::msg::Detection det;
+  yolo_msgs::msg::KeyPoint2D kp;
+  kp.id = 1;
+  kp.point.x = 2.0;
+  kp.point.y = 2.0;
+  det.keypoints.data.push_back(kp);
+
+  const auto kp3d = convert_keypoints_to_3d(depth, info, det, 1000);
+  ASSERT_EQ(kp3d.data.size(), 1u);
+  EXPECT_NEAR(kp3d.data[0].point.z, 2.0, 1e-6);
+}
+
 TEST(Lifting, BoxConstantDepth) {
   cv::Mat depth(100, 100, CV_32FC1, cv::Scalar(2.0f));
   const auto info = make_camera(100, 100, 100.0, 100.0, 50.0, 50.0);
@@ -266,6 +343,82 @@ TEST(Lifting, BoxNoValidDepthIsNullopt) {
   EXPECT_FALSE(convert_bb_to_3d(depth, info, det, 1000).has_value());
 }
 
+TEST(Lifting, BoxUsesRotatedObbRegion) {
+  // Foreground is a vertical strip at columns 40..60; everything else is
+  // background at 3 m. A 80x20 OBB rotated by 90 degrees lies exactly over the
+  // strip, while its axis-aligned rectangle would mostly cover background.
+  cv::Mat depth(100, 100, CV_32FC1, cv::Scalar(3.0f));
+  depth.colRange(40, 61).setTo(1.0f);
+
+  const auto info = make_camera(100, 100, 100.0, 100.0, 50.0, 50.0);
+  yolo_msgs::msg::Detection det;
+  det.bbox.center.position.x = 50.0;
+  det.bbox.center.position.y = 50.0;
+  det.bbox.size.x = 80.0;
+  det.bbox.size.y = 20.0;
+  constexpr double pi = 3.14159265358979323846;
+  det.bbox.center.theta = pi / 2.0;
+
+  const auto box = convert_bb_to_3d(depth, info, det, 1000);
+  ASSERT_TRUE(box.has_value());
+  EXPECT_NEAR(box->center.position.z, 1.0, 0.05);
+}
+
+TEST(Lifting, BoxRejectsCameraInfoImageSizeMismatch) {
+  cv::Mat depth(100, 100, CV_32FC1, cv::Scalar(2.0f));
+  // The intrinsics describe a 50x50 image, but the depth image is 100x100.
+  // Back-projecting with those intrinsics would place the box at the wrong
+  // location, so the conversion must refuse the mismatch.
+  const auto info = make_camera(50, 50, 100.0, 100.0, 25.0, 25.0);
+  yolo_msgs::msg::Detection det;
+  det.bbox.center.position.x = 50.0;
+  det.bbox.center.position.y = 50.0;
+  det.bbox.size.x = 20.0;
+  det.bbox.size.y = 20.0;
+  EXPECT_FALSE(convert_bb_to_3d(depth, info, det, 1000).has_value());
+}
+
+TEST(Lifting, OrientedBoxCenterFollowsObjectAxes) {
+  // A triangular mask has an asymmetric point distribution along the object's
+  // own axes, so the OBB center must be shifted from the camera-aligned robust
+  // center by the midpoint of the projected extents.
+  cv::Mat depth(200, 200, CV_32FC1, cv::Scalar(2.0f));
+  const auto info = make_camera(200, 200, 200.0, 200.0, 100.0, 100.0);
+  yolo_msgs::msg::Detection det;
+  det.id = "1";
+  det.bbox.center.position.x = 100.0;
+  det.bbox.center.position.y = 100.0;
+  det.bbox.size.x = 120.0;
+  det.bbox.size.y = 120.0;
+  const std::array<std::array<double, 2>, 3> corners = {
+      {{40.0, 40.0}, {160.0, 40.0}, {40.0, 160.0}}};
+  for (const auto &corner : corners) {
+    yolo_msgs::msg::Point2D point;
+    point.x = corner[0];
+    point.y = corner[1];
+    det.mask.data.push_back(point);
+  }
+
+  OrientationParams orient;
+  orient.enable = true;
+  orient.min_seg_points_for_orientation = 20;
+  OrientationState state;
+
+  const auto aligned = convert_bb_to_3d(depth, info, det, 1000);
+  const auto oriented =
+      convert_bb_to_3d(depth, info, det, 1000, orient, &state);
+  ASSERT_TRUE(aligned.has_value());
+  ASSERT_TRUE(oriented.has_value());
+  ASSERT_FALSE(oriented->center.orientation.w == 1.0 &&
+               oriented->center.orientation.x == 0.0 &&
+               oriented->center.orientation.y == 0.0 &&
+               oriented->center.orientation.z == 0.0);
+
+  const double dx = oriented->center.position.x - aligned->center.position.x;
+  const double dy = oriented->center.position.y - aligned->center.position.y;
+  EXPECT_GT(std::sqrt(dx * dx + dy * dy), 0.01);
+}
+
 TEST(Transform, BoxIdentityAndTranslation) {
   yolo_msgs::msg::BoundingBox3D box;
   box.center.position.x = 1.0;
@@ -290,7 +443,7 @@ TEST(Transform, BoxIdentityAndTranslation) {
   EXPECT_DOUBLE_EQ(moved.center.position.z, 33.0);
 }
 
-TEST(Transform, BoxRotatesAxisAlignedSize) {
+TEST(Transform, AxisAlignedBoxComposesFrameRotation) {
   yolo_msgs::msg::BoundingBox3D box;
   box.center.orientation.w = 1.0;
   box.size.x = 4.0;
@@ -299,10 +452,37 @@ TEST(Transform, BoxRotatesAxisAlignedSize) {
   constexpr double k = 0.7071067811865476;
   const std::array<double, 4> qz90 = {k, 0.0, 0.0, k};
 
+  // A rigid transform must preserve the physical box: the local size stays
+  // unchanged and the frame rotation is composed into the orientation. The
+  // old behaviour rotated the size vector component-wise, which is only
+  // correct for 90-degree axis permutations.
   const auto out = transform_3d_box(box, {0.0, 0.0, 0.0}, qz90);
-  EXPECT_NEAR(out.size.x, 2.0, 1e-9);
-  EXPECT_NEAR(out.size.y, 4.0, 1e-9);
+  EXPECT_NEAR(out.size.x, 4.0, 1e-9);
+  EXPECT_NEAR(out.size.y, 2.0, 1e-9);
   EXPECT_NEAR(out.size.z, 6.0, 1e-9);
+  EXPECT_NEAR(out.center.orientation.x, 0.0, 1e-9);
+  EXPECT_NEAR(out.center.orientation.y, 0.0, 1e-9);
+  EXPECT_NEAR(out.center.orientation.z, k, 1e-9);
+  EXPECT_NEAR(out.center.orientation.w, k, 1e-9);
+}
+
+TEST(Transform, AxisAlignedBoxHandlesArbitraryRotation) {
+  yolo_msgs::msg::BoundingBox3D box;
+  box.center.orientation.w = 1.0;
+  box.size.x = 4.0;
+  box.size.y = 2.0;
+  box.size.z = 6.0;
+  constexpr double pi = 3.14159265358979323846;
+  const double c = std::cos(pi / 8.0);
+  const double s = std::sin(pi / 8.0);
+  const std::array<double, 4> qz45 = {c, 0.0, 0.0, s};
+
+  const auto out = transform_3d_box(box, {0.0, 0.0, 0.0}, qz45);
+  EXPECT_NEAR(out.size.x, 4.0, 1e-9);
+  EXPECT_NEAR(out.size.y, 2.0, 1e-9);
+  EXPECT_NEAR(out.size.z, 6.0, 1e-9);
+  EXPECT_NEAR(out.center.orientation.z, s, 1e-9);
+  EXPECT_NEAR(out.center.orientation.w, c, 1e-9);
 }
 
 TEST(Transform, OrientedBoxKeepsLocalSizeAndComposesOrientation) {
