@@ -103,6 +103,8 @@ std::vector<Provider> available_providers() {
       providers.push_back(Provider::TensorRt);
     } else if (lower == "qnnexecutionprovider") {
       providers.push_back(Provider::Qnn);
+    } else if (lower == "coremlexecutionprovider") {
+      providers.push_back(Provider::CoreML);
     } else if (lower == "cpuexecutionprovider") {
       providers.push_back(Provider::Cpu);
     }
@@ -117,15 +119,22 @@ std::vector<Provider> provider_chain(const std::string &requested,
       yolo_ros::utils::to_lower(requested.empty() ? "auto" : requested);
   std::vector<Provider> base;
 
-  if (key == "cpu") {
+  // Unavailable providers are silently skipped, so the chain always ends with CPU.
+  if (key == "auto") {
+    base = {Provider::Cuda, Provider::CoreML, Provider::Cpu};
+  } else if (key == "cpu") {
     base = {Provider::Cpu};
   } else if (key == "qnn") {
     base = {Provider::Qnn, Provider::Cpu};
+  } else if (key == "coreml") {
+    base = {Provider::CoreML, Provider::Cpu};
+  } else if (key == "cuda") {
+    base = {Provider::Cuda, Provider::Cpu};
   } else if (key == "tensorrt" || key == "trt") {
     base = {Provider::TensorRt, Provider::Cuda, Provider::Cpu};
   } else {
-    // "auto", "cuda" and unknown values prefer CUDA.
-    base = {Provider::Cuda, Provider::Cpu};
+    // unknown values prefer CPU.
+    base = {Provider::Cuda, Provider::CoreML, Provider::Cpu};
   }
 
   std::vector<Provider> chain;
@@ -149,6 +158,8 @@ const char *provider_name(Provider provider) {
     return "tensorrt";
   case Provider::Qnn:
     return "qnn";
+  case Provider::CoreML:
+    return "coreml";
   }
 
   return "unknown";
@@ -183,6 +194,8 @@ const char *device_provider_name(const std::string &device) {
     return "tensorrt";
   } else if (prefix == "qnn") {
     return "qnn";
+  } else if (prefix == "coreml") {
+    return "coreml";
   } else if (prefix == "cpu") {
     return "cpu";
   }
@@ -235,6 +248,10 @@ Ort::SessionOptions build_session_options(Provider primary,
 
   if (primary == Provider::TensorRt || primary == Provider::Cuda) {
     compat::append_cuda_provider(options, config);
+  }
+
+  if (primary == Provider::CoreML) {
+    compat::append_coreml_provider(options, config);
   }
 
   return options;

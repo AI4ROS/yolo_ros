@@ -34,7 +34,7 @@
 /// @{
 namespace yolo_ros::engine {
 /// @brief Inference execution provider.
-enum class Provider { Cpu, Cuda, TensorRt, Qnn };
+enum class Provider { Cpu, Cuda, TensorRt, Qnn, CoreML };
 
 /// @brief Configuration used to build ONNX Runtime session options.
 struct ProviderConfig {
@@ -75,6 +75,19 @@ struct ProviderConfig {
   /// @brief QNN: context cache file path; set by
   /// resolve_qnn_model_path() when empty.
   std::string qnn_context_cache_path;
+  /// @brief CoreML: use the CPU only (reference outputs, no GPU/ANE).
+  bool coreml_use_cpu_only{false};
+  /// @brief CoreML: enable the execution provider on subgraphs.
+  bool coreml_enable_on_subgraph{false};
+  /// @brief CoreML: only enable devices with an Apple Neural Engine.
+  bool coreml_only_enable_device_with_ane{false};
+  /// @brief CoreML: only take nodes with static input shapes.
+  bool coreml_only_allow_static_input_shapes{false};
+  /// @brief CoreML: create an MLProgram (Core ML 5+) instead of a
+  /// NeuralNetwork model.
+  bool coreml_create_mlprogram{true};
+  /// @brief CoreML: use CPU + GPU (exclude the Apple Neural Engine).
+  bool coreml_use_cpu_and_gpu{false};
 };
 
 /// @brief Execution providers available in the linked ONNX Runtime build.
@@ -82,10 +95,10 @@ struct ProviderConfig {
 std::vector<Provider> available_providers();
 
 /// @brief Resolve @p requested into an ordered, availability-filtered fallback
-/// chain. Unknown values are treated as "auto" (CUDA -> CPU).
-/// @param[in] requested "auto" (CUDA -> CPU), "cuda" (CUDA -> CPU),
-/// "tensorrt"/"trt" (TensorRT -> CUDA -> CPU), "qnn" (QNN -> CPU) or "cpu"
-/// (case-insensitive).
+/// chain. Unknown and empty values are treated as "auto" (CUDA -> CoreML -> CPU).
+/// @param[in] requested "auto" (CUDA -> CoreML -> CPU), "cuda" (CUDA -> CPU),
+/// "tensorrt"/"trt" (TensorRT -> CUDA -> CPU), "qnn" (QNN -> CPU),
+/// "coreml" (CoreML -> CPU) or "cpu" (case-insensitive).
 /// @param[in] available Providers present in the ONNX Runtime build.
 /// @return The ordered chain; CPU is always kept.
 std::vector<Provider> provider_chain(const std::string &requested,
@@ -100,7 +113,7 @@ std::string reid_provider_for_build(const std::string &requested);
 
 /// @brief Lower-case name of @p provider.
 /// @param[in] provider Provider to name.
-/// @return "cpu", "cuda", "tensorrt" or "qnn".
+/// @return "cpu", "cuda", "tensorrt", "qnn" or "coreml".
 const char *provider_name(Provider provider);
 
 /// @brief Parse the device ordinal from an ultralytics-style `device` string.
@@ -109,10 +122,11 @@ const char *provider_name(Provider provider);
 int parse_device_id(const std::string &device);
 
 /// @brief Provider named by the prefix of a device string ("cuda", "tensorrt",
-/// "trt", "qnn" or "cpu"); empty when the device names no provider (e.g. "0",
-/// "1").
+/// "trt", "qnn", "coreml" or "cpu"); empty when the device names no provider
+/// (e.g. "0", "1").
 /// @param[in] device Ultralytics-style device string.
-/// @return "cpu", "cuda", "tensorrt", "qnn", or "" when absent/unrecognized.
+/// @return "cpu", "cuda", "tensorrt", "qnn", "coreml", or "" when
+/// absent/unrecognized.
 const char *device_provider_name(const std::string &device);
 
 /// @brief QNN provider option key/value map for @p config.

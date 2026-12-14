@@ -116,6 +116,12 @@ def test_params_use_namespaced_names():
         "qnn.enable_htp_fp16_precision",
         "qnn.context_cache_enable",
         "qnn.context_cache_path",
+        "coreml.use_cpu_only",
+        "coreml.enable_on_subgraph",
+        "coreml.only_enable_device_with_ane",
+        "coreml.only_allow_static_input_shapes",
+        "coreml.create_mlprogram",
+        "coreml.use_cpu_and_gpu",
     } <= detection
     assert "model_path" not in detection
     assert "threshold" not in detection
@@ -366,6 +372,29 @@ def test_qnn_overrides_are_detection_only():
     assert overrides["detection.qnn.enable_htp_fp16_precision"] is True
     assert overrides["detection.qnn.context_cache_enable"] is False
     assert overrides["detection.qnn.context_cache_path"] == "/tmp/qnn"
+    assert build_overrides(context, TRACK) == {}
+    assert build_overrides(context, D3D) == {}
+    assert build_overrides(context, DBG) == {}
+
+
+def test_coreml_overrides_are_detection_only():
+    context = FakeContext(
+        {
+            "coreml_use_cpu_only": "true",
+            "coreml_enable_on_subgraph": "true",
+            "coreml_only_enable_device_with_ane": "true",
+            "coreml_only_allow_static_input_shapes": "true",
+            "coreml_create_mlprogram": "false",
+            "coreml_use_cpu_and_gpu": "true",
+        }
+    )
+    overrides = build_overrides(context, DET)
+    assert overrides["detection.coreml.use_cpu_only"] is True
+    assert overrides["detection.coreml.enable_on_subgraph"] is True
+    assert overrides["detection.coreml.only_enable_device_with_ane"] is True
+    assert overrides["detection.coreml.only_allow_static_input_shapes"] is True
+    assert overrides["detection.coreml.create_mlprogram"] is False
+    assert overrides["detection.coreml.use_cpu_and_gpu"] is True
     assert build_overrides(context, TRACK) == {}
     assert build_overrides(context, D3D) == {}
     assert build_overrides(context, DBG) == {}

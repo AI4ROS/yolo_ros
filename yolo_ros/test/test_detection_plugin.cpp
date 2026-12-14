@@ -203,6 +203,19 @@ TEST_F(DetectionPluginTest, DeclaresQnnParams) {
   EXPECT_TRUE(node->has_parameter("det.qnn.context_cache_path"));
 }
 
+TEST_F(DetectionPluginTest, DeclaresCoreMlParams) {
+  auto node =
+      std::make_shared<rclcpp_lifecycle::LifecycleNode>("detection_test");
+  yolo_ros::DetectionPlugin plugin;
+  plugin.declare_params(*node, "det.");
+  EXPECT_TRUE(node->has_parameter("det.coreml.use_cpu_only"));
+  EXPECT_TRUE(node->has_parameter("det.coreml.enable_on_subgraph"));
+  EXPECT_TRUE(node->has_parameter("det.coreml.only_enable_device_with_ane"));
+  EXPECT_TRUE(node->has_parameter("det.coreml.only_allow_static_input_shapes"));
+  EXPECT_TRUE(node->has_parameter("det.coreml.create_mlprogram"));
+  EXPECT_TRUE(node->has_parameter("det.coreml.use_cpu_and_gpu"));
+}
+
 TEST_F(DetectionPluginTest, QnnClampsMaxBatchSizeToOne) {
   auto node =
       std::make_shared<rclcpp_lifecycle::LifecycleNode>("detection_test");
