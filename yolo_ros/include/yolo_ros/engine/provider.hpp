@@ -95,7 +95,8 @@ struct ProviderConfig {
 std::vector<Provider> available_providers();
 
 /// @brief Resolve @p requested into an ordered, availability-filtered fallback
-/// chain. Unknown and empty values are treated as "auto" (CUDA -> CoreML -> CPU).
+/// chain. Unknown and empty values are treated as "auto" (CUDA -> CoreML ->
+/// CPU).
 /// @param[in] requested "auto" (CUDA -> CoreML -> CPU), "cuda" (CUDA -> CPU),
 /// "tensorrt"/"trt" (TensorRT -> CUDA -> CPU), "qnn" (QNN -> CPU),
 /// "coreml" (CoreML -> CPU) or "cpu" (case-insensitive).
