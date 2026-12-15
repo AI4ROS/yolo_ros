@@ -36,6 +36,7 @@
 #include "builtin_interfaces/msg/time.hpp"
 #include "yolo_msgs/msg/detection_array.hpp"
 #include "yolo_ros/3d/depth_utils.hpp"
+#include "yolo_ros/3d/object_isolation.hpp"
 #include "yolo_ros/3d/temporal_filter.hpp"
 #include "yolo_ros/blackboard/channel_sync.hpp"
 #include "yolo_ros/camera/camera_frame.hpp"
@@ -47,13 +48,15 @@ namespace yolo_ros {
 /// 3D-enriched detections on `<camera>/detections_3d`.
 class Detect3DPlugin : public Plugin {
 public:
-  /// @brief Declare the tf2 and orientation parameters under @p prefix.
+  /// @brief Declare the tf2, orientation, isolation and filter parameters
+  /// under @p prefix.
   /// @param node Lifecycle node owning the parameters.
   /// @param prefix Instance prefix including the trailing dot, e.g. "d3d.".
   void declare_params(rclcpp_lifecycle::LifecycleNode &node,
                       const std::string &prefix) override;
 
-  /// @brief Read the tf2 and orientation parameters under @p prefix.
+  /// @brief Read the tf2, orientation, isolation and filter parameters under
+  /// @p prefix.
   /// @param node Lifecycle node owning the parameters.
   /// @param prefix Instance prefix including the trailing dot, e.g. "d3d.".
   void get_params(const rclcpp_lifecycle::LifecycleNode &node,
@@ -126,6 +129,8 @@ private:
   std::map<std::string, yolo_ros::depth::OrientationState> orientation_states_;
   /// @brief Per-track EMA filter (applied in target_frame).
   yolo_ros::depth::BoxTemporalFilter temporal_filter_;
+  /// @brief Per-detection object-isolation options.
+  yolo_ros::depth::IsolationParams isolation_params_;
 
   /// @brief Target frame for the published 3D boxes and keypoints.
   std::string target_frame_ = "base_link";

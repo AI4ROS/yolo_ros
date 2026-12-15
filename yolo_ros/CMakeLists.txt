@@ -181,6 +181,7 @@ add_library(yolo_ros_core SHARED
   src/utils/cpu_utils.cpp
 
   src/3d/depth_utils.cpp
+  src/3d/object_isolation.cpp
   src/3d/temporal_filter.cpp
 
   src/yolo/segment.cpp
@@ -478,6 +479,7 @@ if(BUILD_TESTING)
   ament_add_gtest(test_depth_utils
     test/test_depth_utils.cpp
     src/3d/depth_utils.cpp
+    src/3d/object_isolation.cpp
   )
   target_include_directories(test_depth_utils PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
@@ -500,6 +502,14 @@ if(BUILD_TESTING)
   )
   target_link_libraries(test_temporal_filter
     ${yolo_msgs_TARGETS}
+  )
+
+  ament_add_gtest(test_object_isolation
+    test/test_object_isolation.cpp
+    src/3d/object_isolation.cpp
+  )
+  target_include_directories(test_object_isolation PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   )
 
   find_package(CURL REQUIRED)

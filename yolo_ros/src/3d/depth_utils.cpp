@@ -980,7 +980,8 @@ double depth_at_pixel(const cv::Mat &depth_image, int v, int u,
 std::optional<yolo_msgs::msg::BoundingBox3D> convert_bb_to_3d(
     const cv::Mat &depth_image, const sensor_msgs::msg::CameraInfo &depth_info,
     const yolo_msgs::msg::Detection &detection, int depth_units_divisor,
-    const OrientationParams &orient_params, OrientationState *orient_state) {
+    const OrientationParams &orient_params, OrientationState *orient_state,
+    const IsolationParams &isolation_params) {
   if (depth_image.empty()) {
     return std::nullopt;
   }
@@ -1017,18 +1018,7 @@ std::optional<yolo_msgs::msg::BoundingBox3D> convert_bb_to_3d(
   const std::vector<int> &xs = region.xs;
   const std::vector<int> &ys = region.ys;
 
-  // Weight the samples by their distance from the bbox centre so that
-  // background/occluding pixels at the edges weigh less.
-  const std::vector<double> weights = compute_spatial_weights(
-      xs, ys, center_x, center_y, size_x, size_y, detection.bbox.center.theta);
-
-  // Robust, depth-statistics based bounding box (position + per-axis extent).
-  const DepthBounds db = compute_depth_bounds_weighted(depths, weights);
-
-  if (!std::isfinite(db.center) || db.center == 0.0) {
-    return std::nullopt;
-  }
-
+  // Back-projection (and the isolation seed test below) needs the intrinsics.
   const auto &k = depth_info.k; // [fx, 0, cx, 0, fy, cy, 0, 0, 1]
   const double fx = k[0], fy = k[4], px = k[2], py = k[5];
 
@@ -1036,16 +1026,110 @@ std::optional<yolo_msgs::msg::BoundingBox3D> convert_bb_to_3d(
     return std::nullopt;
   }
 
+  // Weight the samples by their distance from the bbox centre so that
+  // background/occluding pixels at the edges weigh less.
+  const std::vector<double> weights = compute_spatial_weights(
+      xs, ys, center_x, center_y, size_x, size_y, detection.bbox.center.theta);
+
+  // Optional object isolation: per-point weights that keep the object's own
+  // depth cluster and reject background at a different range. With isolation
+  // disabled the combined weights are the spatial weights, i.e. the baseline.
+  std::vector<double> combined = weights;
+
+  if (isolation_params.enable) {
+    // Lift the sampled pixels into the camera frame.
+    std::vector<IsolationPoint> points;
+    points.reserve(depths.size());
+
+    for (size_t i = 0; i < depths.size(); ++i) {
+      const double d = depths[i];
+      points.push_back({d * (xs[i] - px) / fx, d * (ys[i] - py) / fy, d});
+    }
+
+    // Seeds: the central quarter of the (possibly rotated) box, where the
+    // object is most likely to dominate. If that yields too few points, fall
+    // back to every sample so the isolation can still find the object.
+    // When the detection carries a segmentation mask, the seed window follows
+    // the mask points' spatial-weight-weighted centroid instead of the box
+    // centre: a loose mask around an off-centre object would otherwise centre
+    // the seed window on background and pick the wrong depth cluster.
+    int seed_cx = center_x;
+    int seed_cy = center_y;
+
+    if (!detection.mask.data.empty()) {
+      double weight_sum = 0.0;
+      double x_sum = 0.0;
+      double y_sum = 0.0;
+
+      for (size_t i = 0; i < xs.size(); ++i) {
+        weight_sum += weights[i];
+        x_sum += xs[i] * weights[i];
+        y_sum += ys[i] * weights[i];
+      }
+
+      if (weight_sum > 0.0) {
+        seed_cx = static_cast<int>(std::lround(x_sum / weight_sum));
+        seed_cy = static_cast<int>(std::lround(y_sum / weight_sum));
+      }
+    }
+
+    const double cos_t = std::cos(-detection.bbox.center.theta);
+    const double sin_t = std::sin(-detection.bbox.center.theta);
+    const double half_seed_x = size_x / 4.0;
+    const double half_seed_y = size_y / 4.0;
+    std::vector<std::size_t> seed_indices;
+    seed_indices.reserve(xs.size());
+
+    for (size_t i = 0; i < xs.size(); ++i) {
+      const double dx = xs[i] - seed_cx;
+      const double dy = ys[i] - seed_cy;
+      // Rotate the pixel offset into the box's local frame.
+      const double local_x = dx * cos_t - dy * sin_t;
+      const double local_y = dx * sin_t + dy * cos_t;
+
+      if (std::abs(local_x) <= half_seed_x &&
+          std::abs(local_y) <= half_seed_y) {
+        seed_indices.push_back(i);
+      }
+    }
+
+    if (static_cast<int>(seed_indices.size()) < isolation_params.min_points) {
+      seed_indices.resize(xs.size());
+      std::iota(seed_indices.begin(), seed_indices.end(), 0);
+    }
+
+    const IsolationResult isolation = compute_isolation_weights(
+        points, xs, ys, center_x, center_y, size_x, size_y,
+        detection.bbox.center.theta, seed_indices, weights, step,
+        isolation_params);
+
+    for (size_t i = 0; i < combined.size(); ++i) {
+      combined[i] *= isolation.weights[i];
+    }
+  }
+
+  // Robust, depth-statistics based bounding box (position + per-axis extent).
+  const DepthBounds db = compute_depth_bounds_weighted(depths, combined);
+
+  if (!std::isfinite(db.center) || db.center == 0.0) {
+    return std::nullopt;
+  }
+
   // Restrict the per-axis extents to the object's own depth cluster
   // (upstream: depth_cluster = (depths >= z_min) & (depths <= z_max)) so that
-  // background/occluding depths at a different range are excluded.
+  // background/occluding depths at a different range are excluded. Points that
+  // isolation weighted to zero are dropped here as well.
   std::vector<double> cd, cw;
   std::vector<int> cx, cy;
 
   for (size_t i = 0; i < depths.size(); ++i) {
+    if (combined[i] <= 0.0) {
+      continue;
+    }
+
     if (depths[i] >= db.min && depths[i] <= db.max) {
       cd.push_back(depths[i]);
-      cw.push_back(weights[i]);
+      cw.push_back(combined[i]);
       cx.push_back(xs[i]);
       cy.push_back(ys[i]);
     }

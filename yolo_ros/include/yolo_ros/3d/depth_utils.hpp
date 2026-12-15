@@ -39,6 +39,7 @@
 #include "yolo_msgs/msg/bounding_box3_d.hpp"
 #include "yolo_msgs/msg/detection.hpp"
 #include "yolo_msgs/msg/key_point3_d_array.hpp"
+#include "yolo_ros/3d/object_isolation.hpp"
 
 /// @addtogroup yolo_3d
 /// @{
@@ -187,12 +188,17 @@ double depth_at_pixel(const cv::Mat &depth_image, int v, int u,
 /// @param[in] orient_params Orientation-estimation options.
 /// @param[in,out] orient_state Per-track sign-consistency cache (may be null
 /// when orientation is disabled).
+/// @param[in] isolation_params Object-isolation options. When enabled, the
+/// sampled points are weighted by their membership in the object's own depth
+/// cluster before the robust statistics run; when disabled the baseline
+/// behaviour is unchanged.
 /// @return The 3D box, or std::nullopt when no valid depth is available.
 std::optional<yolo_msgs::msg::BoundingBox3D> convert_bb_to_3d(
     const cv::Mat &depth_image, const sensor_msgs::msg::CameraInfo &depth_info,
     const yolo_msgs::msg::Detection &detection, int depth_units_divisor,
     const OrientationParams &orient_params = OrientationParams(),
-    OrientationState *orient_state = nullptr);
+    OrientationState *orient_state = nullptr,
+    const IsolationParams &isolation_params = IsolationParams());
 
 /// @brief Back-project the 2D pose keypoints of a detection into 3D (depth
 /// camera frame), keeping id/score; keypoints with no valid depth are skipped.

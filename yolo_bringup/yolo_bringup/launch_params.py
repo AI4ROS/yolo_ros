@@ -164,6 +164,16 @@ PLUGIN_PARAMS = {
         ParamSpec(
             "orientation.min_seg_points", int, alias="min_seg_points_for_orientation"
         ),
+        ParamSpec("cluster.enable", bool, alias="cluster_enable"),
+        ParamSpec("cluster.method", str, alias="cluster_method"),
+        ParamSpec("cluster.tolerance", float, alias="cluster_tolerance"),
+        ParamSpec("cluster.depth_band", float, alias="cluster_depth_band"),
+        ParamSpec("cluster.min_points", int, alias="cluster_min_points"),
+        ParamSpec("cluster.confidence", float, alias="cluster_confidence"),
+        ParamSpec(
+            "cluster.dbscan_min_samples", int, alias="cluster_dbscan_min_samples"
+        ),
+        ParamSpec("cluster.voxel_size", float, alias="cluster_voxel_size"),
         ParamSpec("filter.enable", bool, alias="filter_enable"),
         ParamSpec("filter.alpha", float, alias="filter_alpha"),
         ParamSpec("filter.max_jump", float, alias="filter_max_jump"),

@@ -756,3 +756,23 @@ TEST_F(Detect3DPluginTest, RejectsMismatchedDepthAndRgbSizes) {
   // image would silently produce a wrong 3D box, so the plugin must skip it.
   EXPECT_EQ(out->detections.size(), 0u);
 }
+
+TEST_F(Detect3DPluginTest, DeclaresClusterParameters) {
+  auto node =
+      std::make_shared<rclcpp_lifecycle::LifecycleNode>("detect3d_params_test");
+  yolo_ros::Detect3DPlugin plugin;
+  plugin.declare_params(*node, "d3d.");
+  EXPECT_TRUE(node->has_parameter("d3d.cluster.enable"));
+  EXPECT_FALSE(node->get_parameter("d3d.cluster.enable").as_bool());
+  EXPECT_EQ(node->get_parameter("d3d.cluster.method").as_string(), "soft");
+  EXPECT_DOUBLE_EQ(node->get_parameter("d3d.cluster.tolerance").as_double(),
+                   0.05);
+  EXPECT_DOUBLE_EQ(node->get_parameter("d3d.cluster.depth_band").as_double(),
+                   0.40);
+  EXPECT_EQ(node->get_parameter("d3d.cluster.min_points").as_int(), 20);
+  EXPECT_DOUBLE_EQ(node->get_parameter("d3d.cluster.confidence").as_double(),
+                   0.25);
+  EXPECT_EQ(node->get_parameter("d3d.cluster.dbscan_min_samples").as_int(), 8);
+  EXPECT_DOUBLE_EQ(node->get_parameter("d3d.cluster.voxel_size").as_double(),
+                   0.05);
+}

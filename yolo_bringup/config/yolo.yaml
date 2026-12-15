@@ -48,6 +48,15 @@
       plugin: yolo_ros/Detect3DPlugin
       cameras: ["cam0"]
       target_frame: base_link
+      cluster:
+        enable: false
+        method: soft
+        tolerance: 0.05
+        depth_band: 0.40
+        min_points: 20
+        confidence: 0.25
+        dbscan_min_samples: 8
+        voxel_size: 0.05
       filter:
         enable: true
         alpha: 0.5

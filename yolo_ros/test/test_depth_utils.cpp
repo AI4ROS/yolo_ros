@@ -21,8 +21,10 @@
 #include <gtest/gtest.h>
 
 #include <cmath>
+#include <numeric>
 #include <vector>
 
+#include "geometry_msgs/msg/point32.hpp"
 #include "yolo_ros/3d/depth_utils.hpp"
 
 namespace yolo_ros::depth {
@@ -583,6 +585,251 @@ TEST(Transform, KeypointsRotation) {
   EXPECT_NEAR(out.data[0].point.x, 0.0, 1e-9);
   EXPECT_NEAR(out.data[0].point.y, 1.0, 1e-9);
   EXPECT_NEAR(out.data[0].point.z, 0.0, 1e-9);
+}
+
+TEST(Lifting, IsolationDisabledMatchesBaseline) {
+  cv::Mat depth(100, 100, CV_32FC1, cv::Scalar(2.0f));
+  const auto info = make_camera(100, 100, 100.0, 100.0, 50.0, 50.0);
+  yolo_msgs::msg::Detection det;
+  det.bbox.center.position.x = 50.0;
+  det.bbox.center.position.y = 50.0;
+  det.bbox.size.x = 20.0;
+  det.bbox.size.y = 20.0;
+  const auto base = convert_bb_to_3d(depth, info, det, 1000);
+  const auto iso = convert_bb_to_3d(depth, info, det, 1000, OrientationParams(),
+                                    nullptr, IsolationParams());
+  ASSERT_TRUE(base.has_value());
+  ASSERT_TRUE(iso.has_value());
+  EXPECT_DOUBLE_EQ(base->center.position.x, iso->center.position.x);
+  EXPECT_DOUBLE_EQ(base->center.position.z, iso->center.position.z);
+  EXPECT_DOUBLE_EQ(base->size.z, iso->size.z);
+}
+
+TEST(Lifting, IsolationReducesBackgroundBias) {
+  // 20x20 object at 2 m inside a 40x40 box; the rest of the box is at 3 m, so
+  // the baseline depth mode locks onto the background.
+  cv::Mat depth(100, 100, CV_32FC1, cv::Scalar(3.0f));
+  depth.rowRange(40, 60).colRange(40, 60).setTo(2.0f);
+  const auto info = make_camera(100, 100, 100.0, 100.0, 50.0, 50.0);
+  yolo_msgs::msg::Detection det;
+  det.bbox.center.position.x = 50.0;
+  det.bbox.center.position.y = 50.0;
+  det.bbox.size.x = 40.0;
+  det.bbox.size.y = 40.0;
+  IsolationParams iso;
+  iso.enable = true;
+  iso.method = "soft";
+  const auto base = convert_bb_to_3d(depth, info, det, 1000);
+  const auto improved = convert_bb_to_3d(depth, info, det, 1000,
+                                         OrientationParams(), nullptr, iso);
+  ASSERT_TRUE(base.has_value());
+  ASSERT_TRUE(improved.has_value());
+  EXPECT_NEAR(base->center.position.z, 3.0, 0.2);
+  EXPECT_NEAR(improved->center.position.z, 2.0, 0.2);
+  EXPECT_LT(std::abs(improved->center.position.z - 2.0),
+            std::abs(base->center.position.z - 2.0));
+}
+
+TEST(Lifting, IsolationBoxOnlyTinyObjectStaysNearBaseline) {
+  // A 5x5 object in a 40x40 box does not dominate the central seed window, so
+  // the seed depth is the 3 m background; box-only isolation keeps the
+  // background and the box stays at baseline. This is a known limitation: use
+  // a mask or a larger detection for tiny objects.
+  cv::Mat depth(100, 100, CV_32FC1, cv::Scalar(3.0f));
+  depth.rowRange(48, 53).colRange(48, 53).setTo(2.0f);
+  const auto info = make_camera(100, 100, 100.0, 100.0, 50.0, 50.0);
+  yolo_msgs::msg::Detection det;
+  det.bbox.center.position.x = 50.0;
+  det.bbox.center.position.y = 50.0;
+  det.bbox.size.x = 40.0;
+  det.bbox.size.y = 40.0;
+  IsolationParams iso;
+  iso.enable = true;
+  const auto base = convert_bb_to_3d(depth, info, det, 1000);
+  const auto blended = convert_bb_to_3d(depth, info, det, 1000,
+                                        OrientationParams(), nullptr, iso);
+  ASSERT_TRUE(base.has_value());
+  ASSERT_TRUE(blended.has_value());
+  EXPECT_NEAR(blended->center.position.z, base->center.position.z, 0.2);
+}
+
+TEST(Lifting, IsolationMaskRemovesLooseBackground) {
+  // The mask covers the whole 40x40 box (object + background); the depth band
+  // must still reject the 3 m background.
+  cv::Mat depth(100, 100, CV_32FC1, cv::Scalar(3.0f));
+  depth.rowRange(40, 60).colRange(40, 60).setTo(2.0f);
+  const auto info = make_camera(100, 100, 100.0, 100.0, 50.0, 50.0);
+  yolo_msgs::msg::Detection det;
+  det.bbox.center.position.x = 50.0;
+  det.bbox.center.position.y = 50.0;
+  det.bbox.size.x = 40.0;
+  det.bbox.size.y = 40.0;
+  // Mask.data is yolo_msgs/Point2D[] (float64 x, y), not geometry_msgs/Point32.
+  const std::array<std::array<double, 2>, 4> corners = {
+      {{30.0, 30.0}, {70.0, 30.0}, {70.0, 70.0}, {30.0, 70.0}}};
+  for (const auto &corner : corners) {
+    yolo_msgs::msg::Point2D point;
+    point.x = corner[0];
+    point.y = corner[1];
+    det.mask.data.push_back(point);
+  }
+  IsolationParams iso;
+  iso.enable = true;
+  const auto base = convert_bb_to_3d(depth, info, det, 1000);
+  const auto improved = convert_bb_to_3d(depth, info, det, 1000,
+                                         OrientationParams(), nullptr, iso);
+  ASSERT_TRUE(base.has_value());
+  ASSERT_TRUE(improved.has_value());
+  EXPECT_NEAR(base->center.position.z, 3.0, 0.2);
+  EXPECT_NEAR(improved->center.position.z, 2.0, 0.2);
+}
+
+TEST(Lifting, IsolationMaskSeedsOnOffCentreObject) {
+  // A loose mask extends to the left of a 40x40 box centred at (50,50): the
+  // 20x20 object sits at columns 20..39, so a seed window centred on the box
+  // would land on the 3 m background. The mask-point weighted centroid must
+  // move the seed window onto the object so isolation finds its 2 m cluster.
+  cv::Mat depth(100, 100, CV_32FC1, cv::Scalar(3.0f));
+  depth.rowRange(40, 60).colRange(20, 40).setTo(2.0f);
+  const auto info = make_camera(100, 100, 100.0, 100.0, 50.0, 50.0);
+  yolo_msgs::msg::Detection det;
+  det.bbox.center.position.x = 50.0;
+  det.bbox.center.position.y = 50.0;
+  det.bbox.size.x = 40.0;
+  det.bbox.size.y = 40.0;
+  // Loose mask: rows 35..64, columns 15..44 (400 object + 500 background px).
+  const std::array<std::array<double, 2>, 4> corners = {
+      {{15.0, 35.0}, {44.0, 35.0}, {44.0, 64.0}, {15.0, 64.0}}};
+  for (const auto &corner : corners) {
+    yolo_msgs::msg::Point2D point;
+    point.x = corner[0];
+    point.y = corner[1];
+    det.mask.data.push_back(point);
+  }
+  IsolationParams iso;
+  iso.enable = true;
+  iso.method = "soft";
+  const auto base = convert_bb_to_3d(depth, info, det, 1000);
+  const auto isolated = convert_bb_to_3d(depth, info, det, 1000,
+                                         OrientationParams(), nullptr, iso);
+  ASSERT_TRUE(base.has_value());
+  ASSERT_TRUE(isolated.has_value());
+  // Baseline samples the whole mask and locks onto the 3 m background.
+  EXPECT_NEAR(base->center.position.z, 3.0, 0.2);
+  // Mask-centroid seeding finds the object at 2 m.
+  EXPECT_NEAR(isolated->center.position.z, 2.0, 0.2);
+}
+
+TEST(Lifting, IsolationStrideTwoLargeBox) {
+  // 250x250 box >= 40000 px^2, so sampling uses stride 2; Euclidean isolation
+  // must still keep the lattice connected.
+  cv::Mat depth(300, 300, CV_32FC1, cv::Scalar(2.0f));
+  const auto info = make_camera(300, 300, 100.0, 100.0, 150.0, 150.0);
+  yolo_msgs::msg::Detection det;
+  det.bbox.center.position.x = 150.0;
+  det.bbox.center.position.y = 150.0;
+  det.bbox.size.x = 250.0;
+  det.bbox.size.y = 250.0;
+  IsolationParams iso;
+  iso.enable = true;
+  iso.method = "euclidean";
+  const auto box = convert_bb_to_3d(depth, info, det, 1000, OrientationParams(),
+                                    nullptr, iso);
+  ASSERT_TRUE(box.has_value());
+  EXPECT_NEAR(box->center.position.z, 2.0, 0.05);
+}
+
+TEST(Lifting, IsolationKeepsBoxWhenObjectExceedsBand) {
+  // A 20x20 object whose depth spans ~1.1 m, wider than the adaptive band.
+  // Isolation may trim part of it, but the box must remain valid and keep a
+  // substantial Z extent; raising cluster.depth_band is the documented remedy.
+  cv::Mat depth(100, 100, CV_32FC1, cv::Scalar(2.0f));
+  for (int y = 40; y < 60; ++y) {
+    depth.row(y).colRange(40, 60).setTo(2.0f + 0.06f * (y - 40));
+  }
+  const auto info = make_camera(100, 100, 100.0, 100.0, 50.0, 50.0);
+  yolo_msgs::msg::Detection det;
+  det.bbox.center.position.x = 50.0;
+  det.bbox.center.position.y = 50.0;
+  det.bbox.size.x = 20.0;
+  det.bbox.size.y = 20.0;
+  IsolationParams iso;
+  iso.enable = true;
+  iso.method = "euclidean";
+  const auto guarded = convert_bb_to_3d(depth, info, det, 1000,
+                                        OrientationParams(), nullptr, iso);
+  ASSERT_TRUE(guarded.has_value());
+  EXPECT_GT(guarded->size.z, 0.5);
+}
+
+TEST(Lifting, IsolationNulloptOnEmptyRegion) {
+  cv::Mat depth(100, 100, CV_32FC1, cv::Scalar(0.0f));
+  const auto info = make_camera(100, 100, 100.0, 100.0, 50.0, 50.0);
+  yolo_msgs::msg::Detection det;
+  det.bbox.center.position.x = 50.0;
+  det.bbox.center.position.y = 50.0;
+  det.bbox.size.x = 20.0;
+  det.bbox.size.y = 20.0;
+  IsolationParams iso;
+  iso.enable = true;
+  EXPECT_FALSE(convert_bb_to_3d(depth, info, det, 1000, OrientationParams(),
+                                nullptr, iso)
+                   .has_value());
+}
+
+TEST(Lifting, IsolationJitterNotHigher) {
+  const auto info = make_camera(100, 100, 100.0, 100.0, 50.0, 50.0);
+  yolo_msgs::msg::Detection det;
+  det.bbox.center.position.x = 50.0;
+  det.bbox.center.position.y = 50.0;
+  det.bbox.size.x = 20.0;
+  det.bbox.size.y = 20.0;
+  IsolationParams iso;
+  iso.enable = true;
+  std::vector<double> base_z, iso_z;
+  for (int frame = 0; frame < 20; ++frame) {
+    cv::Mat depth(100, 100, CV_32FC1);
+    for (int y = 0; y < 100; ++y) {
+      for (int x = 0; x < 100; ++x) {
+        depth.at<float>(y, x) =
+            2.0f + 0.01f * std::sin(0.7f * frame + 0.1f * (x + y));
+      }
+    }
+    const auto b = convert_bb_to_3d(depth, info, det, 1000);
+    const auto i = convert_bb_to_3d(depth, info, det, 1000, OrientationParams(),
+                                    nullptr, iso);
+    ASSERT_TRUE(b.has_value());
+    ASSERT_TRUE(i.has_value());
+    base_z.push_back(b->center.position.z);
+    iso_z.push_back(i->center.position.z);
+  }
+  const auto stddev = [](const std::vector<double> &v) {
+    const double m = std::accumulate(v.begin(), v.end(), 0.0) / v.size();
+    double s = 0.0;
+    for (const double x : v) s += (x - m) * (x - m);
+    return std::sqrt(s / v.size());
+  };
+  EXPECT_LE(stddev(iso_z), 1.2 * stddev(base_z) + 1e-9);
+}
+
+TEST(Lifting, IsolationPreservesConnectedTail) {
+  cv::Mat depth(100, 100, CV_32FC1, cv::Scalar(2.0f));
+  for (int y = 0; y < 20; ++y) {
+    depth.at<float>(40 + y, 59) = 2.0f + 0.021f * static_cast<float>(y);
+  }
+  const auto info = make_camera(100, 100, 100.0, 100.0, 50.0, 50.0);
+  yolo_msgs::msg::Detection det;
+  det.bbox.center.position.x = 50.0;
+  det.bbox.center.position.y = 50.0;
+  det.bbox.size.x = 20.0;
+  det.bbox.size.y = 20.0;
+  IsolationParams iso;
+  iso.enable = true;
+  const auto box = convert_bb_to_3d(depth, info, det, 1000, OrientationParams(),
+                                    nullptr, iso);
+  ASSERT_TRUE(box.has_value());
+  EXPECT_GT(box->size.z, 0.25);
+  EXPECT_NEAR(box->center.position.z, 2.0, 0.15);
 }
 
 } // namespace

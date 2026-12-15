@@ -214,6 +214,15 @@ The `plugins` parameter is an ordered list of plugin instance names; each instan
       plugin: yolo_ros/Detect3DPlugin
       cameras: ["cam0"]
       target_frame: base_link
+      cluster:
+        enable: false
+        method: soft
+        tolerance: 0.05
+        depth_band: 0.40
+        min_points: 20
+        confidence: 0.25
+        dbscan_min_samples: 8
+        voxel_size: 0.05
     debug:
       plugin: yolo_ros/DebugPlugin
       cameras: ["cam0"]
@@ -270,9 +279,11 @@ A camera gets a depth stream by setting both `depth.topic` and `depth.info_topic
 
 For segmentation the depth ROI is driven by the mask polygon; for pose the 2D keypoints are back-projected to 3D (`<cam>/debug_kp_markers`). The 3D plugin can also estimate the orientation of each box (an oriented bounding box fit by PCA to a strided depth sample) when `orientation.enable` is set. The published box orientation is always the camera-to-target frame rotation composed with the box's local orientation, and the box `size` is expressed along the box's own axes; when orientation estimation is enabled, those axes follow the object's estimated PCA frame. The depth image must be registered/aligned to the RGB image (same resolution) and its `CameraInfo` must describe that depth image; otherwise the plugin skips the frame and logs a warning instead of publishing a wrong box.
 
-The Z extent is taken over a connected depth range around the object's dominant depth: the robust MAD/IQR filter is extended outward while consecutive samples are separated by at most 8 cm, so a continuous tail (e.g. a slanted surface) is kept instead of being truncated, while a separated floor/background plane still stops the extension. The final depth min/max use weighted 0.5%/99.5% percentiles.
+The isolation stage is a **conservative weight filter, not a new box estimator**: it only reweights the depth samples that the robust statistics already see, so it can remove background but never invent points or a box. Each sampled point is weighted by its membership in the object's own depth band, centred on the seed depth (the weighted median of a seed window — the central quarter of the 2D box, moved to the mask points' weighted centroid when a mask is present — falling back to every sample when that window is too sparse). The band grows with range (`cluster.depth_band`, floored at 20% of the seed depth and capped at 1 m), and the neighbour tolerance is floored at `cluster.tolerance`, grows at 3% of the seed depth, and caps at 0.15 m. Four methods are available: `soft` (the default) keeps full weight inside the band and ramps linearly to zero at 1.5x the band without clustering; `euclidean` keeps the connected component of band points (joined one sample stride apart on the pixel grid) that holds the most seeds; `dbscan` keeps the DBSCAN cluster that holds the seeds, with `cluster.tolerance` as the radius and `cluster.dbscan_min_samples` as the density floor; and `voxel` merges the band points into `cluster.voxel_size` cells and keeps the component of voxel centroids that holds the seeds. An unknown method falls back to `soft`. The isolation weight is then scaled by a gate and blended smoothly back to the baseline spatial weights: the gate grows with the retained weighted fraction up to `cluster.confidence` and with the retained point count up to `cluster.min_points`; `cluster.min_points` also disables the stage when fewer points are sampled and sets the seed-window fallback. The gate is reduced when the retained depth range spans more than twice the band, and drops to zero when the weighted centroid leaves a circle of radius half the larger box dimension centred on the box. A sparse, ambiguous or background-dominated sample therefore blends toward the unisolated box instead of publishing a wrong one. The weighted samples then feed the same robust depth statistics as before (a weighted trimmed mean and weighted 0.5%/99.5% percentiles for the depth extent). The depth extent keeps the 8 cm connected-range tail extension and weighted 0.5%/99.5% percentiles. Isolation is disabled by default; set `cluster.enable: true` after validating it on your scenes. With it disabled the box is exactly the previous baseline.
 
 When `filter.enable` is set (the default), the published box is smoothed per camera and track id in `target_frame` with an exponential moving average (`filter.alpha` is the weight of the new measurement). A measurement whose centre jumps more than `filter.max_jump` metres from the current estimate is rejected, and per-track state is dropped after `filter.timeout` seconds. Untracked detections (`id == "0"`) bypass filtering so different objects never share state.
+
+For a moving robot, set `target_frame` to `map` or `odom` so boxes are published and smoothed in a fixed world frame instead of following `base_link`. For vegetation (crop rows, weeds, corn) try `method: dbscan`, whose density floor tolerates the sparser and noisier plant point clouds better than the default `soft` ramp. The stage assumes one 2D box per plant: plants that overlap must be detected separately upstream, because a single box only isolates one depth cluster.
 
 ### Multi-camera pipelines
 
@@ -566,6 +577,14 @@ The tables below list every key with its type, declaration default and command-l
 | `detection3d.depth.units_divisor`        | `depth_image_units_divisor`      | `int`    | `1000`      |
 | `detection3d.orientation.enable`         | `enable_orientation`             | `bool`   | `false`     |
 | `detection3d.orientation.min_seg_points` | `min_seg_points_for_orientation` | `int`    | `20`        |
+| `detection3d.cluster.enable`             | `cluster_enable`                 | `bool`   | `false`     |
+| `detection3d.cluster.method`             | `cluster_method`                 | `string` | `soft`      |
+| `detection3d.cluster.tolerance`          | `cluster_tolerance`              | `double` | `0.05`      |
+| `detection3d.cluster.depth_band`         | `cluster_depth_band`             | `double` | `0.40`      |
+| `detection3d.cluster.min_points`         | `cluster_min_points`             | `int`    | `20`        |
+| `detection3d.cluster.confidence`         | `cluster_confidence`             | `double` | `0.25`      |
+| `detection3d.cluster.dbscan_min_samples` | `cluster_dbscan_min_samples`     | `int`    | `8`         |
+| `detection3d.cluster.voxel_size`         | `cluster_voxel_size`             | `double` | `0.05`      |
 | `detection3d.filter.enable`              | `filter_enable`                  | `bool`   | `true`      |
 | `detection3d.filter.alpha`               | `filter_alpha`                   | `double` | `0.5`       |
 | `detection3d.filter.max_jump`            | `filter_max_jump`                | `double` | `1.0`       |

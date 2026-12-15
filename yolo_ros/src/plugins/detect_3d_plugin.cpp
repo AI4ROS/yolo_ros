@@ -57,6 +57,15 @@ void Detect3DPlugin::declare_params(rclcpp_lifecycle::LifecycleNode &node,
   node.declare_parameter<int>(prefix + "depth.units_divisor", 1000);
   node.declare_parameter<bool>(prefix + "orientation.enable", false);
   node.declare_parameter<int>(prefix + "orientation.min_seg_points", 20);
+  // Opt-in until the design spec's full acceptance suite holds on real scenes.
+  node.declare_parameter<bool>(prefix + "cluster.enable", false);
+  node.declare_parameter<std::string>(prefix + "cluster.method", "soft");
+  node.declare_parameter<double>(prefix + "cluster.tolerance", 0.05);
+  node.declare_parameter<double>(prefix + "cluster.depth_band", 0.40);
+  node.declare_parameter<int>(prefix + "cluster.min_points", 20);
+  node.declare_parameter<double>(prefix + "cluster.confidence", 0.25);
+  node.declare_parameter<int>(prefix + "cluster.dbscan_min_samples", 8);
+  node.declare_parameter<double>(prefix + "cluster.voxel_size", 0.05);
   node.declare_parameter<bool>(prefix + "filter.enable", true);
   node.declare_parameter<double>(prefix + "filter.alpha", 0.5);
   node.declare_parameter<double>(prefix + "filter.max_jump", 1.0);
@@ -71,6 +80,37 @@ void Detect3DPlugin::get_params(const rclcpp_lifecycle::LifecycleNode &node,
   node.get_parameter(prefix + "orientation.enable", this->enable_orientation_);
   node.get_parameter(prefix + "orientation.min_seg_points",
                      this->min_seg_points_for_orientation_);
+
+  node.get_parameter(prefix + "cluster.enable", this->isolation_params_.enable);
+  node.get_parameter(prefix + "cluster.method", this->isolation_params_.method);
+  node.get_parameter(prefix + "cluster.tolerance",
+                     this->isolation_params_.tolerance);
+  node.get_parameter(prefix + "cluster.depth_band",
+                     this->isolation_params_.depth_band);
+  node.get_parameter(prefix + "cluster.min_points",
+                     this->isolation_params_.min_points);
+  node.get_parameter(prefix + "cluster.confidence",
+                     this->isolation_params_.confidence);
+  node.get_parameter(prefix + "cluster.dbscan_min_samples",
+                     this->isolation_params_.dbscan_min_samples);
+  node.get_parameter(prefix + "cluster.voxel_size",
+                     this->isolation_params_.voxel_size);
+
+  // Defensive validation of values that the isolation module would otherwise
+  // clamp internally: keep the parameter in range so the effective setting is
+  // visible in `ros2 param get`, and warn once on a typo instead of silently
+  // running `soft`.
+  this->isolation_params_.confidence =
+      std::clamp(this->isolation_params_.confidence, 0.0, 1.0);
+
+  const std::string &method = this->isolation_params_.method;
+
+  if (method != "soft" && method != "euclidean" && method != "dbscan" &&
+      method != "voxel") {
+    RCLCPP_WARN_ONCE(node.get_logger(),
+                     "unknown cluster.method '%s'; falling back to soft",
+                     method.c_str());
+  }
 
   yolo_ros::depth::FilterParams filter_params;
   node.get_parameter(prefix + "filter.enable", filter_params.enable);
@@ -231,7 +271,7 @@ std::vector<yolo_msgs::msg::Detection> Detect3DPlugin::process_detections(
         depth_image, *frame->depth_info, detection,
         this->depth_image_units_divisor_,
         {this->enable_orientation_, this->min_seg_points_for_orientation_},
-        &orientation_state);
+        &orientation_state, this->isolation_params_);
 
     if (!bbox3d) {
       continue;
