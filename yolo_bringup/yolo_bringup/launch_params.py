@@ -170,9 +170,7 @@ PLUGIN_PARAMS = {
         ParamSpec("cluster.depth_band", float, alias="cluster_depth_band"),
         ParamSpec("cluster.min_points", int, alias="cluster_min_points"),
         ParamSpec("cluster.confidence", float, alias="cluster_confidence"),
-        ParamSpec(
-            "cluster.dbscan_min_samples", int, alias="cluster_dbscan_min_samples"
-        ),
+        ParamSpec("cluster.dbscan_min_samples", int, alias="cluster_dbscan_min_samples"),
         ParamSpec("cluster.voxel_size", float, alias="cluster_voxel_size"),
         ParamSpec("filter.enable", bool, alias="filter_enable"),
         ParamSpec("filter.alpha", float, alias="filter_alpha"),
