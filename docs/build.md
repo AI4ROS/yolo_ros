@@ -1,6 +1,6 @@
 # Build
 
-[Installation](../README.md#installation) covers CPU everywhere, CUDA/TensorRT on x64 and a QNN quick start for the VENTUNO Q. Use this guide for the prebuilt GPU selection, custom ONNX Runtime builds (including the QNN / Hexagon NPU), CUDA/TensorRT on aarch64 and the fast rebuild loop.
+[Installation](installation.md) covers CPU everywhere, CUDA/TensorRT on x64 and a QNN quick start for the VENTUNO Q. Use this guide for the prebuilt GPU selection, custom ONNX Runtime builds (including the QNN / Hexagon NPU), CUDA/TensorRT on aarch64 and the fast rebuild loop.
 
 ## Contents
 
@@ -194,7 +194,7 @@ CUDA 10 is the legacy path: ONNX Runtime 1.6.0 with CUDA + TensorRT 7.1 on aarch
 
 ## Custom ONNX Runtime
 
-`yolo_onnxruntime_vendor/scripts/build_ort_from_source.sh` builds ONNX Runtime from source on x86_64 or aarch64 and packages it in the flat `lib/` + `include/` layout the vendor expects. Select the execution provider with `--ep` (`cpu`; `cuda`, which also builds TensorRT against the host's TensorRT version — JetPack 4's 7.1 for ONNX Runtime 1.6 on aarch64, the TensorRT 10 prebuilts for 1.18+ — unless `--no-tensorrt` is passed; `qnn`, the Hexagon NPU provider; or `coreml`, the Apple CoreML provider, macOS only): CPU/CUDA/TensorRT and macOS CoreML are also available as prebuilt tarballs; QNN always requires this source build, and CoreML only needs it for a custom ONNX Runtime version or an offline install (the conda-forge `onnxruntime-cpp` package is another option). Then point the colcon build at the resulting prefix with `-DONNXRUNTIME_ROOT=<prefix>` — it takes precedence over the prebuilt download. The node still selects CPU/CUDA/TensorRT/QNN/CoreML at run time via the `provider` parameter (see [Parameters](../README.md#parameters)).
+`yolo_onnxruntime_vendor/scripts/build_ort_from_source.sh` builds ONNX Runtime from source on x86_64 or aarch64 and packages it in the flat `lib/` + `include/` layout the vendor expects. Select the execution provider with `--ep` (`cpu`; `cuda`, which also builds TensorRT against the host's TensorRT version — JetPack 4's 7.1 for ONNX Runtime 1.6 on aarch64, the TensorRT 10 prebuilts for 1.18+ — unless `--no-tensorrt` is passed; `qnn`, the Hexagon NPU provider; or `coreml`, the Apple CoreML provider, macOS only): CPU/CUDA/TensorRT and macOS CoreML are also available as prebuilt tarballs; QNN always requires this source build, and CoreML only needs it for a custom ONNX Runtime version or an offline install (the conda-forge `onnxruntime-cpp` package is another option). Then point the colcon build at the resulting prefix with `-DONNXRUNTIME_ROOT=<prefix>` — it takes precedence over the prebuilt download. The node still selects CPU/CUDA/TensorRT/QNN/CoreML at run time via the `provider` parameter (see [Parameters](parameters.md)).
 
 ```shell
 # CPU build (x86_64 or aarch64); the prefix defaults to <package>/ort-<version>
@@ -265,7 +265,7 @@ The script maps `arm64` to `aarch64`, uses the `build/MacOS/Release` output, cop
 
 Rebuild the whole workspace (not just `yolo_ros`) when switching `ONNXRUNTIME_ROOT`: the vendor package installs the `libonnxruntime` symlinks that `yolo_ros` links against, and CoreML detection reads the selected library.
 
-The default `provider: auto` tries CoreML before CPU when CUDA is unavailable. To request it explicitly, set `provider: coreml` (optionally `device: coreml:0`; the ordinal is ignored). The `coreml.*` parameters are documented in the [README](../README.md#coreml-provider-parameters-provider-coreml).
+The default `provider: auto` tries CoreML before CPU when CUDA is unavailable. To request it explicitly, set `provider: coreml` (optionally `device: coreml:0`; the ordinal is ignored). The `coreml.*` parameters are documented in [CoreML provider parameters](parameters.md#coreml-provider-parameters-provider-coreml).
 
 Notes:
 

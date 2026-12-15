@@ -1,6 +1,6 @@
 # Docker (CPU and CUDA / TensorRT)
 
-See the [README](../README.md#docker) for the short Docker section. This guide covers the GPU image and the NVIDIA runtime in detail.
+This guide covers the CPU and GPU images and the NVIDIA runtime in detail.
 
 Two Dockerfiles are provided:
 
