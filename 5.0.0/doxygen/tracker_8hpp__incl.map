@@ -1,0 +1,9 @@
+<map id="yolo_ros/include/yolo_ros/tracking/tracker.hpp" name="yolo_ros/include/yolo_ros/tracking/tracker.hpp">
+<area shape="rect" id="Node000001" title="Tracker&#45;agnostic interface: detection input, tracked&#45;object output, base configuration and the create..." alt="" coords="41,5,205,46"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,94,73,120"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="104,48,65,85,61,81,100,44"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="96,94,150,120"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="126,46,126,78,120,78,120,46"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="174,94,232,120"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="145,45,182,81,178,85,141,48"/>
+</map>

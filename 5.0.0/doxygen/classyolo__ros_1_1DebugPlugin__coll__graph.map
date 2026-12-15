@@ -1,0 +1,80 @@
+<map id="yolo_ros::DebugPlugin" name="yolo_ros::DebugPlugin">
+<area shape="rect" id="Node000001" title="Renders the debug image per camera from synchronized (frame, detections) and rebuilds the 3D RViz mar..." alt="" coords="2952,330,3100,355"/>
+<area shape="rect" id="Node000002" href="$classyolo__ros_1_1Plugin.html" title="Base class for every YoloNode plugin." alt="" coords="2681,243,2792,268"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="2809,264,2868,277,2929,294,3001,327,2999,331,2927,300,2866,282,2807,270"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="2467,442,2611,483"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="2626,452,2769,429,2849,411,2927,387,2999,353,3001,358,2929,391,2851,416,2770,434,2626,457"/>
+<area shape="rect" id="Node000004" href="$structyolo__ros_1_1PluginContext.html" title="Services handed to a plugin during setup()." alt="" coords="1958,516,2113,542"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="2128,514,2466,469,2467,474,2129,519"/>
+<area shape="rect" id="Node000005" href="$classyolo__ros_1_1Blackboard.html" title="Thread&#45;safe typed channel bus." alt="" coords="1222,416,1363,442"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="1379,436,1562,458,1957,515,1957,520,1561,464,1378,441"/>
+<area shape="rect" id="Node000013" href="$classyolo__ros_1_1TopicRegistry.html" title="Output registry: deduplicates ROS publishers for plugin output channels." alt="" coords="1623,604,1778,630"/>
+<area shape="poly" id="edge23_Node000013_Node000005" title=" " alt="" coords="1344,445,1407,472,1559,543,1674,601,1672,606,1557,548,1405,477,1342,450"/>
+<area shape="rect" id="Node000027" href="$classyolo__ros_1_1ChannelSync.html" title=" " alt="" coords="1591,270,1810,326"/>
+<area shape="poly" id="edge35_Node000027_Node000005" title=" " alt="" coords="1350,408,1610,324,1612,329,1351,413"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="851,247,931,272"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="947,273,1014,291,1086,304,1118,311,1156,325,1193,346,1228,370,1279,414,1276,418,1224,374,1190,350,1154,330,1116,316,1085,309,1013,296,946,278"/>
+<area shape="rect" id="Node000031" href="$classyolo__ros_1_1ConsumerQueue.html" title=" " alt="" coords="1179,195,1406,236"/>
+<area shape="poly" id="edge40_Node000031_Node000006" title=" " alt="" coords="946,251,1178,225,1179,231,947,256"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="792,394,990,464"/>
+<area shape="poly" id="edge6_Node000005_Node000007" title=" " alt="" coords="1005,426,1222,426,1222,432,1005,432"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="525,594,602,619"/>
+<area shape="poly" id="edge24_Node000004_Node000008" title=" " alt="" coords="589,581,637,547,666,530,697,518,717,515,733,515,768,518,1957,526,1957,531,768,524,732,520,717,520,698,524,668,535,640,551,592,585"/>
+<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="583,580,631,530,662,504,696,481,743,460,791,445,793,450,745,465,699,486,665,508,635,534,587,583"/>
+<area shape="rect" id="Node000015" href="$structyolo__ros_1_1TopicRegistry_1_1PublicationRequest.html" title="One expose() declaration awaiting entity creation." alt="" coords="814,574,968,615"/>
+<area shape="poly" id="edge15_Node000015_Node000008" title=" " alt="" coords="618,604,768,602,813,599,814,605,768,608,618,610"/>
+<area shape="rect" id="Node000017" href="$structyolo__ros_1_1TopicRegistry_1_1PublisherGroup.html" title="Key and publisher for one deduplicated ROS publisher." alt="" coords="814,639,968,680"/>
+<area shape="poly" id="edge18_Node000017_Node000008" title=" " alt="" coords="618,616,698,632,814,649,813,654,697,637,617,621"/>
+<area shape="rect" id="Node000019" title=" " alt="" coords="812,704,970,760"/>
+<area shape="poly" id="edge21_Node000019_Node000008" title=" " alt="" coords="603,625,698,671,813,709,811,714,696,676,601,630"/>
+<area shape="rect" id="Node000022" href="$structyolo__ros_1_1CameraInput.html" title="One camera resolved for a plugin instance." alt="" coords="1218,835,1367,860"/>
+<area shape="poly" id="edge27_Node000022_Node000008" title=" " alt="" coords="583,630,615,677,663,734,723,790,757,814,793,833,828,843,873,850,988,856,1111,854,1217,850,1217,855,1111,860,988,861,873,855,826,848,791,838,754,819,720,794,659,738,611,681,578,634"/>
+<area shape="rect" id="Node000023" title=" " alt="" coords="811,904,971,930"/>
+<area shape="poly" id="edge29_Node000023_Node000008" title=" " alt="" coords="575,633,592,679,617,736,653,795,675,822,699,846,726,865,755,880,816,901,814,906,753,885,723,870,696,850,671,826,649,798,613,739,587,681,570,635"/>
+<area shape="rect" id="Node000025" href="$structyolo__ros_1_1DebugPlugin_1_1CameraStream.html" title="One debugged camera." alt="" coords="2295,221,2443,261"/>
+<area shape="poly" id="edge32_Node000025_Node000008" title=" " alt="" coords="573,578,641,406,695,281,738,226,777,184,799,169,824,157,854,150,890,148,2037,148,2104,150,2156,157,2208,171,2272,192,2332,218,2330,223,2270,197,2206,176,2155,163,2104,155,2037,153,890,153,855,155,826,162,802,173,781,188,742,229,700,284,646,408,578,580"/>
+<area shape="rect" id="Node000034" title=" " alt="" coords="1014,335,1155,376"/>
+<area shape="poly" id="edge44_Node000034_Node000008" title=" " alt="" coords="577,578,624,504,657,462,696,424,732,399,772,380,814,366,857,356,941,347,1013,347,1013,352,941,352,858,361,815,371,774,385,735,404,699,428,661,465,628,507,581,581"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="251,586,374,627"/>
+<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="390,604,525,604,525,609,390,609"/>
+<area shape="rect" id="Node000010" title=" " alt="" coords="458,282,669,323"/>
+<area shape="poly" id="edge9_Node000007_Node000010" title=" " alt="" coords="685,306,728,315,769,329,817,358,857,391,854,395,814,362,767,334,727,320,684,311"/>
+<area shape="rect" id="Node000011" href="$structyolo__ros_1_1Blackboard_1_1ChannelBase.html" title="Type&#45;erased base of every typed channel." alt="" coords="243,282,383,323"/>
+<area shape="poly" id="edge10_Node000010_Node000011" title=" " alt="" coords="398,300,457,300,457,305,398,305"/>
+<area shape="rect" id="Node000012" title=" " alt="" coords="5,282,155,323"/>
+<area shape="poly" id="edge11_Node000011_Node000012" title=" " alt="" coords="170,300,242,300,242,305,170,305"/>
+<area shape="poly" id="edge12_Node000004_Node000013" title=" " alt="" coords="1777,598,1897,568,1992,540,1993,545,1898,573,1779,603"/>
+<area shape="rect" id="Node000014" title=" " alt="" coords="1204,614,1381,670"/>
+<area shape="poly" id="edge13_Node000013_Node000014" title=" " alt="" coords="1396,633,1623,619,1623,624,1397,639"/>
+<area shape="poly" id="edge14_Node000014_Node000015" title=" " alt="" coords="984,603,1204,629,1204,634,984,608"/>
+<area shape="rect" id="Node000016" title=" " alt="" coords="1186,694,1399,735"/>
+<area shape="poly" id="edge16_Node000013_Node000016" title=" " alt="" coords="1414,691,1561,659,1661,628,1662,633,1562,664,1415,696"/>
+<area shape="poly" id="edge17_Node000016_Node000017" title=" " alt="" coords="984,670,1186,697,1186,703,983,675"/>
+<area shape="rect" id="Node000018" title=" " alt="" coords="1200,550,1386,591"/>
+<area shape="poly" id="edge19_Node000013_Node000018" title=" " alt="" coords="1401,580,1562,598,1623,605,1623,611,1561,604,1401,585"/>
+<area shape="poly" id="edge20_Node000013_Node000019" title=" " alt="" coords="985,752,1075,768,1180,780,1294,781,1351,776,1406,767,1448,755,1490,739,1569,700,1635,660,1680,628,1683,632,1638,664,1572,704,1492,744,1450,760,1407,772,1351,782,1294,787,1180,785,1074,773,984,757"/>
+<area shape="rect" id="Node000020" href="$structyolo__ros_1_1TopicRegistry_1_1ExposedChannel.html" title="Runtime state of one exposed blackboard channel." alt="" coords="486,861,641,901"/>
+<area shape="poly" id="edge22_Node000019_Node000020" title=" " alt="" coords="623,851,827,758,829,763,625,856"/>
+<area shape="rect" id="Node000021" title=" " alt="" coords="1630,722,1771,763"/>
+<area shape="poly" id="edge25_Node000004_Node000021" title=" " alt="" coords="1746,711,2012,540,2015,545,1748,716"/>
+<area shape="poly" id="edge26_Node000021_Node000022" title=" " alt="" coords="1383,847,1470,841,1516,833,1560,821,1621,793,1671,761,1674,765,1624,798,1562,827,1517,838,1471,846,1383,852"/>
+<area shape="poly" id="edge28_Node000022_Node000023" title=" " alt="" coords="986,909,1068,900,1154,887,1253,859,1255,864,1156,892,1069,906,987,914"/>
+<area shape="rect" id="Node000024" title=" " alt="" coords="2635,293,2839,333"/>
+<area shape="poly" id="edge30_Node000001_Node000024" title=" " alt="" coords="2855,322,2952,332,2951,337,2854,328"/>
+<area shape="poly" id="edge31_Node000024_Node000025" title=" " alt="" coords="2459,256,2635,290,2634,296,2458,261"/>
+<area shape="rect" id="Node000026" title=" " alt="" coords="1933,252,2138,323"/>
+<area shape="poly" id="edge33_Node000025_Node000026" title=" " alt="" coords="2152,273,2271,257,2294,253,2295,259,2271,263,2153,278"/>
+<area shape="poly" id="edge34_Node000026_Node000027" title=" " alt="" coords="1825,292,1933,288,1933,294,1826,297"/>
+<area shape="rect" id="Node000028" title=" " alt="" coords="1192,286,1394,311"/>
+<area shape="poly" id="edge36_Node000027_Node000028" title=" " alt="" coords="1409,296,1590,296,1590,301,1409,301"/>
+<area shape="rect" id="Node000029" href="$classyolo__ros_1_1ChannelReader.html" title=" " alt="" coords="1922,187,2149,228"/>
+<area shape="poly" id="edge37_Node000025_Node000029" title=" " alt="" coords="2164,218,2295,231,2294,236,2164,223"/>
+<area shape="rect" id="Node000030" title=" " alt="" coords="1585,188,1816,244"/>
+<area shape="poly" id="edge38_Node000029_Node000030" title=" " alt="" coords="1831,210,1921,208,1921,213,1832,215"/>
+<area shape="poly" id="edge39_Node000030_Node000031" title=" " alt="" coords="1422,213,1585,213,1585,218,1422,218"/>
+<area shape="rect" id="Node000032" title=" " alt="" coords="808,57,974,113"/>
+<area shape="poly" id="edge41_Node000031_Node000032" title=" " alt="" coords="989,114,1228,192,1227,197,988,119"/>
+<area shape="rect" id="Node000033" title=" " alt="" coords="454,65,673,105"/>
+<area shape="poly" id="edge42_Node000032_Node000033" title=" " alt="" coords="689,82,808,82,808,88,689,88"/>
+<area shape="poly" id="edge43_Node000001_Node000034" title=" " alt="" coords="1171,355,1619,363,2221,368,2738,368,2850,362,2951,351,2952,356,2851,367,2738,373,2221,373,1619,368,1171,360"/>
+</map>

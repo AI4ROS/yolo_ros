@@ -1,0 +1,9 @@
+<map id="yolo_ros/include/yolo_ros/tracking/strack.hpp" name="yolo_ros/include/yolo_ros/tracking/strack.hpp">
+<area shape="rect" id="Node000001" title="Single&#45;object track (STrack) with Kalman state and lifecycle bookkeeping for the ByteTrack implementa..." alt="" coords="219,5,379,46"/>
+<area shape="rect" id="Node000002" href="$bot__sort_8hpp.html" title="BoT&#45;SORT tracker (XYWH Kalman filter + camera&#45;motion compensation, plus an optional ReID appearance b..." alt="" coords="5,94,177,135"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="239,55,139,96,137,91,237,50"/>
+<area shape="rect" id="Node000003" href="$byte__tracker_8hpp.html" title="ByteTrack tracker: parameters, ROS parameter bridge and the tracker implementation." alt="" coords="201,94,397,135"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="302,62,302,94,296,94,296,62"/>
+<area shape="rect" id="Node000004" href="$matching_8hpp.html" title="IoU cost, score fusion, linear assignment and track&#45;list utilities for ByteTrack." alt="" coords="420,94,626,135"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="365,49,473,91,471,96,363,54"/>
+</map>

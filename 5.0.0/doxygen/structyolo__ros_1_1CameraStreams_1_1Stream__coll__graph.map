@@ -1,0 +1,13 @@
+<map id="yolo_ros::CameraStreams::Stream" name="yolo_ros::CameraStreams::Stream">
+<area shape="rect" id="Node000001" title="Per&#45;camera runtime entities (only alive while activated)." alt="" coords="620,93,790,134"/>
+<area shape="rect" id="Node000002" href="$classyolo__ros_1_1utils_1_1MessageFilterSubscriber.html" title=" " alt="" coords="286,5,449,61"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="464,52,597,83,625,90,624,95,596,88,463,57"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="21,13,215,54"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="230,30,286,30,286,36,230,36"/>
+<area shape="rect" id="Node000004" href="$classyolo__ros_1_1utils_1_1MessageFilterSubscriber.html" title=" " alt="" coords="280,85,455,141"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="471,110,620,110,620,116,471,116"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="5,93,231,134"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="247,110,280,110,280,116,247,116"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="282,165,453,221"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="468,169,596,139,625,131,626,137,597,144,469,174"/>
+</map>

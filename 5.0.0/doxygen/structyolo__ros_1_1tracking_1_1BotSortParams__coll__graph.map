@@ -1,0 +1,10 @@
+<map id="yolo_ros::tracking::BotSortParams" name="yolo_ros::tracking::BotSortParams">
+<area shape="rect" id="Node000001" title="BoT&#45;SORT configuration (optional ReID appearance branch selected by reid.enable)." alt="" coords="5,325,127,366"/>
+<area shape="rect" id="Node000002" href="$structyolo__ros_1_1tracking_1_1TrackerParams.html" title="Base tracker configuration." alt="" coords="157,214,279,254"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="180,266,94,327,91,323,177,261"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="33,95,110,121"/>
+<area shape="poly" id="edge4_Node000001_Node000003" title=" " alt="" coords="71,136,66,192,66,276,68,325,62,325,60,276,60,192,65,136"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="99,129,196,211,193,215,95,133"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="10,5,133,46"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="74,61,74,95,69,95,69,61"/>
+</map>

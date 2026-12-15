@@ -1,0 +1,16 @@
+<map id="yolo_ros::yolo::YoloPose" name="yolo_ros::yolo::YoloPose">
+<area shape="rect" id="Node000001" title="YOLO human pose model." alt="" coords="943,165,1104,191"/>
+<area shape="rect" id="Node000002" href="$classyolo__ros_1_1engine_1_1Model.html" title="Base class for a single ONNX Runtime YOLO model." alt="" coords="740,165,894,191"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="909,175,943,175,943,181,909,181"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="364,128,524,153"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="539,147,739,168,739,173,539,153"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="178,96,255,121"/>
+<area shape="poly" id="edge5_Node000002_Node000004" title=" " alt="" coords="270,89,279,87,402,64,501,48,549,46,599,50,654,62,717,83,746,100,772,121,808,163,804,166,769,125,743,104,715,88,652,67,598,55,549,51,502,53,403,69,280,93,271,94"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="271,113,364,127,364,132,270,119"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="5,88,129,129"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="144,106,178,106,178,111,144,111"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="380,192,508,217"/>
+<area shape="poly" id="edge6_Node000002_Node000006" title=" " alt="" coords="523,207,615,208,715,201,772,189,773,194,716,206,616,213,523,212"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="382,259,506,300"/>
+<area shape="poly" id="edge7_Node000002_Node000007" title=" " alt="" coords="522,283,616,280,666,272,715,257,742,243,766,225,802,189,806,193,769,229,744,248,717,262,668,277,617,286,522,289"/>
+</map>

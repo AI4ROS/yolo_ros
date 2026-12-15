@@ -1,0 +1,17 @@
+<map id="yolo_ros::Blackboard" name="yolo_ros::Blackboard">
+<area shape="rect" id="Node000001" title="Thread&#45;safe typed channel bus." alt="" coords="1118,57,1258,83"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="833,21,913,47"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="929,37,1118,59,1117,65,928,43"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="774,71,972,141"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="987,95,1093,84,1117,80,1118,85,1094,89,987,100"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="521,62,598,88"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="614,78,774,94,774,99,613,83"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="251,54,374,94"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="390,72,521,72,521,78,390,77"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="454,114,665,154"/>
+<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="681,132,750,128,774,124,774,130,751,133,681,137"/>
+<area shape="rect" id="Node000007" href="$structyolo__ros_1_1Blackboard_1_1ChannelBase.html" title="Type&#45;erased base of every typed channel." alt="" coords="243,119,383,160"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="399,135,454,134,454,139,399,140"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="5,119,155,160"/>
+<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="170,137,242,137,242,142,170,142"/>
+</map>

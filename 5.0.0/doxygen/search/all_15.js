@@ -1,0 +1,22 @@
+var searchData=
+[
+  ['qnn_20hexagon_20npu_0',['Qualcomm QNN (Hexagon NPU)',['../md_docs_2models.html#qualcomm-qnn-hexagon-npu',1,'']]],
+  ['qnn_20hexagon_20npu_20onnx_20runtime_20build_1',['QNN (Hexagon NPU) ONNX Runtime build',['../md_docs_2build.html#qnn-hexagon-npu-onnx-runtime-build',1,'']]],
+  ['qnn_5fbackend_5fpath_2',['qnn_backend_path',['../structyolo__ros_1_1engine_1_1ProviderConfig.html#ac1e6157a1e2d1c0ba3ed0cb2d6f52c83',1,'yolo_ros::engine::ProviderConfig::qnn_backend_path'],['../structyolo__ros_1_1yolo_1_1utils_1_1YoloParams.html#a61204ce7664bb407a403a47ac3d6b0bb',1,'yolo_ros::yolo::utils::YoloParams::qnn_backend_path']]],
+  ['qnn_5fcontext_5fcache_5fenable_3',['qnn_context_cache_enable',['../structyolo__ros_1_1engine_1_1ProviderConfig.html#a6dc52cb1fd501387968a3d3e4992cb28',1,'yolo_ros::engine::ProviderConfig::qnn_context_cache_enable'],['../structyolo__ros_1_1yolo_1_1utils_1_1YoloParams.html#a52aa66c7f9f7f04cb30efd754d9a7873',1,'yolo_ros::yolo::utils::YoloParams::qnn_context_cache_enable']]],
+  ['qnn_5fcontext_5fcache_5fpath_4',['qnn_context_cache_path',['../structyolo__ros_1_1engine_1_1ProviderConfig.html#aa5b02886e41a13cdb5c2ea4e3fcd6d97',1,'yolo_ros::engine::ProviderConfig::qnn_context_cache_path'],['../structyolo__ros_1_1yolo_1_1utils_1_1YoloParams.html#adc062e5ced48798741c8685a2d041768',1,'yolo_ros::yolo::utils::YoloParams::qnn_context_cache_path']]],
+  ['qnn_5fcontext_5fpath_5',['qnn_context_path',['../namespaceyolo__ros_1_1engine.html#a06a57952ed9a17520e5944bba6e18999',1,'yolo_ros::engine']]],
+  ['qnn_5fenable_5fhtp_5ffp16_5fprecision_6',['qnn_enable_htp_fp16_precision',['../structyolo__ros_1_1engine_1_1ProviderConfig.html#aaa699dcc229c5640a280990b1759e50b',1,'yolo_ros::engine::ProviderConfig::qnn_enable_htp_fp16_precision'],['../structyolo__ros_1_1yolo_1_1utils_1_1YoloParams.html#a2af423278e5ef8054863a14cd133a2c1',1,'yolo_ros::yolo::utils::YoloParams::qnn_enable_htp_fp16_precision']]],
+  ['qnn_5fhtp_5farch_7',['qnn_htp_arch',['../structyolo__ros_1_1engine_1_1ProviderConfig.html#ae04ff06d2628e53e04b109a9b01ec1f6',1,'yolo_ros::engine::ProviderConfig::qnn_htp_arch'],['../structyolo__ros_1_1yolo_1_1utils_1_1YoloParams.html#a76084020c81f91d33ab06127653223b1',1,'yolo_ros::yolo::utils::YoloParams::qnn_htp_arch']]],
+  ['qnn_5fhtp_5fperformance_5fmode_8',['qnn_htp_performance_mode',['../structyolo__ros_1_1engine_1_1ProviderConfig.html#a579c999672fafd5333e68a00a31b6684',1,'yolo_ros::engine::ProviderConfig::qnn_htp_performance_mode'],['../structyolo__ros_1_1yolo_1_1utils_1_1YoloParams.html#a55913dc8fbace8da4a39d4e8264abde9',1,'yolo_ros::yolo::utils::YoloParams::qnn_htp_performance_mode']]],
+  ['qnn_5foffload_5fgraph_5fio_5fquantization_9',['qnn_offload_graph_io_quantization',['../structyolo__ros_1_1engine_1_1ProviderConfig.html#a62cd74b3578781e21061f9e45a872857',1,'yolo_ros::engine::ProviderConfig::qnn_offload_graph_io_quantization'],['../structyolo__ros_1_1yolo_1_1utils_1_1YoloParams.html#a2be487187940746261113b481fc450ff',1,'yolo_ros::yolo::utils::YoloParams::qnn_offload_graph_io_quantization']]],
+  ['qnn_5fprovider_5foptions_10',['qnn_provider_options',['../namespaceyolo__ros_1_1engine.html#afc4787c3a55640ddda3c1eff16e6a374',1,'yolo_ros::engine']]],
+  ['qnn_5fsoc_5fmodel_11',['qnn_soc_model',['../structyolo__ros_1_1engine_1_1ProviderConfig.html#a6d14c8bb8f908617faa9f82d7644ed81',1,'yolo_ros::engine::ProviderConfig::qnn_soc_model'],['../structyolo__ros_1_1yolo_1_1utils_1_1YoloParams.html#aaeee45ca3820e461468f9e3195602a33',1,'yolo_ros::yolo::utils::YoloParams::qnn_soc_model']]],
+  ['qnnmodelpath_12',['QnnModelPath',['../structyolo__ros_1_1engine_1_1QnnModelPath.html',1,'yolo_ros::engine']]],
+  ['qos_13',['qos',['../structyolo__ros_1_1TopicRegistry_1_1PublicationRequest.html#a05b216e9415b4d6673787d13e70b7ea8',1,'yolo_ros::TopicRegistry::PublicationRequest::qos'],['../structyolo__ros_1_1TopicRegistry_1_1PublisherGroup.html#af48413b6c898b49229e34e8e4e656797',1,'yolo_ros::TopicRegistry::PublisherGroup::qos']]],
+  ['qos_5fcompat_2ehpp_14',['qos_compat.hpp',['../qos__compat_8hpp.html',1,'']]],
+  ['qualcomm_20qnn_20hexagon_20npu_15',['Qualcomm QNN (Hexagon NPU)',['../md_docs_2models.html#qualcomm-qnn-hexagon-npu',1,'']]],
+  ['queue_5f_16',['queue_',['../classyolo__ros_1_1ChannelReader.html#a2409b66d9b4a389e6d742a1c2d107960',1,'yolo_ros::ChannelReader']]],
+  ['quick_20start_17',['Quick start',['../index.html#quick-start',1,'']]],
+  ['qv_5fmult_18',['qv_mult',['../depth__utils_8hpp.html#ad17199ee25fc74fb1ad579c2c65a6873',1,'yolo_ros::depth']]]
+];

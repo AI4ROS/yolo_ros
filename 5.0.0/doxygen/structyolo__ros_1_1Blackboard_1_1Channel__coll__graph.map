@@ -1,0 +1,11 @@
+<map id="yolo_ros::Blackboard::Channel&lt; T &gt;" name="yolo_ros::Blackboard::Channel&lt; T &gt;">
+<area shape="rect" id="Node000001" title="Typed channel holding one queue per consumer." alt="" coords="589,44,729,85"/>
+<area shape="rect" id="Node000002" href="$structyolo__ros_1_1Blackboard_1_1ChannelBase.html" title="Type&#45;erased base of every typed channel." alt="" coords="296,8,436,49"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="452,36,589,53,588,58,451,41"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="5,8,155,49"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="170,26,296,26,296,31,170,31"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="264,72,469,128"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="484,88,565,78,588,74,589,80,565,83,485,93"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="61,88,99,113"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="114,98,263,98,263,103,114,103"/>
+</map>

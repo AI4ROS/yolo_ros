@@ -1,0 +1,17 @@
+<map id="yolo_ros/include/yolo_ros/engine/model.hpp" name="yolo_ros/include/yolo_ros/engine/model.hpp">
+<area shape="rect" id="Node000001" title="Base ONNX Runtime model: preprocessing, inference and the postprocessing hook overridden by each YOLO..." alt="" coords="528,5,679,46"/>
+<area shape="rect" id="Node000002" href="$detection__plugin_8hpp.html" title="Merged single/multi&#45;camera YOLO inference plugin." alt="" coords="5,94,154,150"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="513,40,350,62,165,97,155,99,154,94,164,91,349,57,512,34"/>
+<area shape="rect" id="Node000003" href="$classify_8hpp.html" title="Image&#45;level classification task (YOLO cls models)." alt="" coords="178,102,323,142"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="514,51,336,97,313,103,311,98,335,91,512,46"/>
+<area shape="rect" id="Node000004" href="$detect_8hpp.html" title="Object detection task: decode raw YOLO tensors into boxes and NMS." alt="" coords="348,102,489,142"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="552,56,458,103,456,99,550,51"/>
+<area shape="rect" id="Node000005" href="$model__factory_8hpp.html" title="Task selection and construction shared by the inference nodes." alt="" coords="512,102,695,142"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="606,62,606,101,601,101,601,62"/>
+<area shape="rect" id="Node000006" href="$obb_8hpp.html" title="Oriented (rotated) bounding box task with its own per&#45;class rotated NMS." alt="" coords="718,102,860,142"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="657,51,751,99,749,103,655,56"/>
+<area shape="rect" id="Node000007" href="$pose_8hpp.html" title="Human pose task: detection boxes plus 2D keypoints." alt="" coords="884,102,1025,142"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="695,46,872,91,895,98,894,103,871,97,693,51"/>
+<area shape="rect" id="Node000008" href="$segment_8hpp.html" title="Instance segmentation task: detection boxes plus mask coefficients." alt="" coords="1049,102,1200,142"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="695,35,855,57,1037,91,1064,98,1063,103,1036,97,854,62,694,40"/>
+</map>

@@ -1,0 +1,11 @@
+<map id="yolo_ros::depth::OrientationState" name="yolo_ros::depth::OrientationState">
+<area shape="rect" id="Node000001" title="Temporal sign&#45;consistency cache for the PCA in&#45;plane axes, keyed by the detection track id (_consiste..." alt="" coords="80,304,256,344"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="97,192,240,233"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="171,248,171,303,166,303,166,248"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="28,95,106,121"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="92,130,151,190,147,194,88,134"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="5,5,129,46"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="70,61,70,95,64,95,64,61"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="129,95,277,121"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="197,137,177,193,172,191,191,135"/>
+</map>

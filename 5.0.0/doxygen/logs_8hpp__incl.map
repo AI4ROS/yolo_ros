@@ -1,0 +1,7 @@
+<map id="yolo_ros/include/yolo_ros/utils/logs.hpp" name="yolo_ros/include/yolo_ros/utils/logs.hpp">
+<area shape="rect" id="Node000001" title="ROS&#45;free, printf&#45;style logging used by the inference engine." alt="" coords="6,5,148,46"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,94,66,120"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="69,48,51,81,47,79,64,45"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="89,94,150,120"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="90,45,108,79,103,81,85,48"/>
+</map>

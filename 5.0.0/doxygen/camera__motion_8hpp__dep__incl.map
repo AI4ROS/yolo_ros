@@ -1,0 +1,5 @@
+<map id="yolo_ros/include/yolo_ros/tracking/utils/camera_motion.hpp" name="yolo_ros/include/yolo_ros/tracking/utils/camera_motion.hpp">
+<area shape="rect" id="Node000001" title="Global camera&#45;motion estimation for BoT&#45;SORT (sparse optical flow, ORB and ECC), ported from the BoT&#45;..." alt="" coords="5,5,177,61"/>
+<area shape="rect" id="Node000002" href="$bot__sort_8hpp.html" title="BoT&#45;SORT tracker (XYWH Kalman filter + camera&#45;motion compensation, plus an optional ReID appearance b..." alt="" coords="5,109,177,150"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="94,77,94,109,88,109,88,77"/>
+</map>

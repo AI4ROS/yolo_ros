@@ -1,0 +1,5 @@
+<map id="yolo_ros::Detect3DPlugin" name="yolo_ros::Detect3DPlugin">
+<area shape="rect" id="Node000001" title="Synchronizes (CameraFrame, detections) per camera and publishes the 3D&#45;enriched detections on &lt;camera..." alt="" coords="5,79,171,105"/>
+<area shape="rect" id="Node000002" href="$classyolo__ros_1_1Plugin.html" title="Base class for every YoloNode plugin." alt="" coords="32,5,144,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="91,46,91,79,85,79,85,46"/>
+</map>

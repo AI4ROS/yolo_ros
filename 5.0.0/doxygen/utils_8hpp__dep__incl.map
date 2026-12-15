@@ -1,0 +1,26 @@
+<map id="yolo_ros/include/yolo_ros/yolo/utils.hpp" name="yolo_ros/include/yolo_ros/yolo/utils.hpp">
+<area shape="rect" id="Node000001" title="Shared box, keypoint and parameter types plus the IoU/NMS, letterbox and coordinate&#45;scaling helpers u..." alt="" coords="568,5,709,46"/>
+<area shape="rect" id="Node000002" href="$model_8hpp.html" title="Base ONNX Runtime model: preprocessing, inference and the postprocessing hook overridden by each YOLO..." alt="" coords="506,94,658,135"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="619,61,597,95,593,92,615,58"/>
+<area shape="rect" id="Node000003" href="$detection__plugin_8hpp.html" title="Merged single/multi&#45;camera YOLO inference plugin." alt="" coords="5,183,154,238"/>
+<area shape="poly" id="edge9_Node000001_Node000003" title=" " alt="" coords="553,49,466,70,375,97,251,141,143,185,141,180,249,136,373,91,465,65,551,43"/>
+<area shape="rect" id="Node000004" href="$classify_8hpp.html" title="Image&#45;level classification task (YOLO cls models)." alt="" coords="178,190,323,231"/>
+<area shape="poly" id="edge10_Node000001_Node000004" title=" " alt="" coords="563,54,455,96,360,146,282,192,280,187,357,141,453,92,561,49"/>
+<area shape="rect" id="Node000005" href="$detect_8hpp.html" title="Object detection task: decode raw YOLO tensors into boxes and NMS." alt="" coords="348,190,489,231"/>
+<area shape="poly" id="edge11_Node000001_Node000005" title=" " alt="" coords="565,55,529,73,496,96,474,119,455,144,429,191,425,188,451,141,470,115,492,92,526,68,562,50"/>
+<area shape="rect" id="Node000006" href="$model__factory_8hpp.html" title="Task selection and construction shared by the inference nodes." alt="" coords="512,190,695,231"/>
+<area shape="poly" id="edge12_Node000001_Node000006" title=" " alt="" coords="661,58,675,95,677,116,673,136,654,167,630,191,627,188,650,164,668,134,671,115,670,96,656,60"/>
+<area shape="rect" id="Node000007" href="$obb_8hpp.html" title="Oriented (rotated) bounding box task with its own per&#45;class rotated NMS." alt="" coords="718,190,860,231"/>
+<area shape="poly" id="edge13_Node000001_Node000007" title=" " alt="" coords="666,57,775,188,771,192,662,60"/>
+<area shape="rect" id="Node000008" href="$pose_8hpp.html" title="Human pose task: detection boxes plus 2D keypoints." alt="" coords="884,190,1025,231"/>
+<area shape="poly" id="edge14_Node000001_Node000008" title=" " alt="" coords="686,52,921,187,919,192,684,56"/>
+<area shape="rect" id="Node000009" href="$segment_8hpp.html" title="Instance segmentation task: detection boxes plus mask coefficients." alt="" coords="1049,190,1200,231"/>
+<area shape="poly" id="edge15_Node000001_Node000009" title=" " alt="" coords="705,49,1073,187,1071,192,703,54"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="492,129,338,152,165,185,155,188,154,183,164,180,337,146,491,124"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="493,142,336,185,313,192,312,187,335,180,492,137"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="536,145,454,192,451,187,533,140"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="593,149,602,189,596,190,587,150"/>
+<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="640,139,747,187,744,192,638,144"/>
+<area shape="poly" id="edge7_Node000002_Node000008" title=" " alt="" coords="674,132,872,180,896,187,894,192,871,185,672,137"/>
+<area shape="poly" id="edge8_Node000002_Node000009" title=" " alt="" coords="674,122,843,145,1037,180,1065,187,1063,192,1036,185,843,150,673,128"/>
+</map>

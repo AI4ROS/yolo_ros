@@ -1,0 +1,11 @@
+<map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
+<area shape="rect" id="Node000000" href="$classyolo__ros_1_1Plugin.html" title="Base class for every YoloNode plugin." alt="" coords="5,80,117,106"/>
+<area shape="rect" id="Node000001" href="$classyolo__ros_1_1DebugPlugin.html" title="Renders the debug image per camera from synchronized (frame, detections) and rebuilds the 3D RViz mar..." alt="" coords="174,5,322,31"/>
+<area shape="poly" id="edge12_Node000000_Node000001" title=" " alt="" coords="99,70,164,40,195,29,196,34,166,45,101,75"/>
+<area shape="rect" id="Node000002" href="$classyolo__ros_1_1Detect3DPlugin.html" title="Synchronizes (CameraFrame, detections) per camera and publishes the 3D&#45;enriched detections on &lt;camera..." alt="" coords="165,55,330,80"/>
+<area shape="poly" id="edge13_Node000000_Node000002" title=" " alt="" coords="132,81,164,76,165,81,133,86"/>
+<area shape="rect" id="Node000003" href="$classyolo__ros_1_1DetectionPlugin.html" title="Runs one YOLO model over one or more camera topics." alt="" coords="165,104,331,130"/>
+<area shape="poly" id="edge14_Node000000_Node000003" title=" " alt="" coords="132,99,165,103,164,109,132,105"/>
+<area shape="rect" id="Node000004" href="$classyolo__ros_1_1TrackingPlugin.html" title="Runs the configured tracker on synchronized (frame, detections) and publishes the refined detections ..." alt="" coords="167,153,328,179"/>
+<area shape="poly" id="edge15_Node000000_Node000004" title=" " alt="" coords="102,111,166,140,197,150,195,155,164,145,99,116"/>
+</map>

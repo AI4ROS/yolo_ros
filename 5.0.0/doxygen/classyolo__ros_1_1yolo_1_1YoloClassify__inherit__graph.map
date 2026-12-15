@@ -1,0 +1,5 @@
+<map id="yolo_ros::yolo::YoloClassify" name="yolo_ros::yolo::YoloClassify">
+<area shape="rect" id="Node000001" title="Image&#45;level classifier (YOLO cls models)." alt="" coords="5,79,182,105"/>
+<area shape="rect" id="Node000002" href="$classyolo__ros_1_1engine_1_1Model.html" title="Base class for a single ONNX Runtime YOLO model." alt="" coords="16,5,171,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="96,46,96,79,91,79,91,46"/>
+</map>

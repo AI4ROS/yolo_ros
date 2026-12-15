@@ -1,0 +1,19 @@
+<map id="yolo_ros/include/yolo_ros/engine/batch_scheduler.hpp" name="yolo_ros/include/yolo_ros/engine/batch_scheduler.hpp">
+<area shape="rect" id="Node000001" title="Latest&#45;frame&#45;wins micro&#45;batcher used by the multi&#45;camera node." alt="" coords="320,5,531,46"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,94,80,120"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="324,49,95,96,94,91,323,44"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="104,94,229,120"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="361,49,222,92,220,86,360,44"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="253,94,317,120"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="392,49,321,88,318,84,389,44"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="341,94,418,120"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="416,48,397,82,392,79,412,45"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="442,94,499,120"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="439,45,458,79,454,82,434,48"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="523,94,580,120"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="458,44,521,83,518,88,455,49"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="605,94,656,120"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="477,44,591,88,589,93,475,49"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="680,94,738,120"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="497,44,666,91,665,96,496,49"/>
+</map>

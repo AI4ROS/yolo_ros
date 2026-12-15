@@ -1,0 +1,21 @@
+<map id="yolo_ros/include/yolo_ros/blackboard/channel.hpp" name="yolo_ros/include/yolo_ros/blackboard/channel.hpp">
+<area shape="rect" id="Node000001" title="Per&#45;consumer queues used by the Blackboard." alt="" coords="348,5,534,46"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,94,66,120"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="348,45,225,67,81,96,80,91,224,61,347,40"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="90,94,216,120"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="370,49,213,92,211,87,368,44"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="239,94,304,120"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="400,49,312,90,310,85,397,44"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="328,94,388,120"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="422,48,384,85,380,81,419,44"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="413,94,469,120"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="444,46,444,78,438,78,438,46"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="493,94,549,120"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="462,45,500,81,496,85,459,48"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="572,94,640,120"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="483,44,568,85,566,89,481,49"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="663,94,720,120"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="504,44,649,90,648,95,503,49"/>
+<area shape="rect" id="Node000010" title=" " alt="" coords="743,94,794,120"/>
+<area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="534,44,729,91,728,96,533,49"/>
+</map>

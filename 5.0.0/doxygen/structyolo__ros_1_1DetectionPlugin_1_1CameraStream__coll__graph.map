@@ -1,0 +1,26 @@
+<map id="yolo_ros::DetectionPlugin::CameraStream" name="yolo_ros::DetectionPlugin::CameraStream">
+<area shape="rect" id="Node000001" title="One selected camera and its frame reader." alt="" coords="1975,49,2141,90"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="1702,23,1780,49"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1795,39,1975,58,1974,63,1795,44"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="1400,14,1524,55"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="1540,32,1702,33,1702,38,1540,38"/>
+<area shape="rect" id="Node000004" href="$classyolo__ros_1_1ChannelReader.html" title=" " alt="" coords="1651,77,1831,118"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="1846,97,1950,91,1974,87,1975,93,1951,96,1847,102"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="1371,79,1553,134"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="1569,100,1651,98,1651,103,1569,106"/>
+<area shape="rect" id="Node000006" href="$classyolo__ros_1_1ConsumerQueue.html" title=" " alt="" coords="1121,86,1300,127"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="1316,104,1371,104,1371,109,1316,109"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="74,83,154,109"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="170,88,293,77,440,72,950,72,1038,77,1121,88,1120,93,1038,82,950,77,440,77,293,83,170,93"/>
+<area shape="rect" id="Node000010" href="$structyolo__ros_1_1CameraFrame.html" title="One synchronized camera sample: RGB plus optional depth and CameraInfo." alt="" coords="363,172,520,198"/>
+<area shape="poly" id="edge12_Node000010_Node000007" title=" " alt="" coords="170,103,250,121,339,144,409,169,408,174,338,149,249,126,169,109"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="871,112,1026,168"/>
+<area shape="poly" id="edge7_Node000006_Node000008" title=" " alt="" coords="1041,126,1120,115,1121,121,1041,131"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="591,134,762,175"/>
+<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="778,147,871,141,871,147,778,152"/>
+<area shape="poly" id="edge9_Node000009_Node000010" title=" " alt="" coords="535,170,590,163,591,168,536,176"/>
+<area shape="rect" id="Node000011" title=" " alt="" coords="21,172,207,212"/>
+<area shape="poly" id="edge10_Node000010_Node000011" title=" " alt="" coords="223,189,339,187,362,187,362,192,339,193,223,194"/>
+<area shape="rect" id="Node000012" title=" " alt="" coords="5,237,223,278"/>
+<area shape="poly" id="edge11_Node000010_Node000012" title=" " alt="" coords="237,238,338,218,405,196,407,201,339,223,238,243"/>
+</map>

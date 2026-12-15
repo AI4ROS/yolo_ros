@@ -1,0 +1,10 @@
+<map id="yolo_ros::CameraInput" name="yolo_ros::CameraInput">
+<area shape="rect" id="Node000001" title="One camera resolved for a plugin instance." alt="" coords="5,327,155,352"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="41,95,119,121"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="79,136,74,192,74,256,81,326,76,327,68,256,68,192,74,136"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="176,211,336,237"/>
+<area shape="poly" id="edge4_Node000004_Node000002" title=" " alt="" coords="113,128,239,208,236,213,110,132"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="18,5,142,46"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="83,61,83,95,77,95,77,61"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="226,248,100,328,97,324,223,243"/>
+</map>

@@ -1,0 +1,32 @@
+<map id="yolo_ros::tracking::ByteTrack" name="yolo_ros::tracking::ByteTrack">
+<area shape="rect" id="Node000001" title="ByteTrack implementation based on the original paper and MIT&#45;licensed reference implementation...." alt="" coords="1236,100,1357,141"/>
+<area shape="rect" id="Node000002" href="$classyolo__ros_1_1tracking_1_1Tracker.html" title="Abstract multi&#45;object tracker interface." alt="" coords="935,5,1056,46"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1072,33,1141,48,1213,70,1266,97,1263,102,1211,75,1140,53,1071,39"/>
+<area shape="rect" id="Node000003" href="$structyolo__ros_1_1tracking_1_1ByteTrackParams.html" title="ByteTrack configuration." alt="" coords="930,71,1061,111"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="1077,96,1236,112,1235,117,1076,101"/>
+<area shape="rect" id="Node000004" href="$structyolo__ros_1_1tracking_1_1TrackerParams.html" title="Base tracker configuration." alt="" coords="642,71,764,111"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="779,88,929,88,929,94,779,94"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="310,78,387,104"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="403,88,642,88,642,94,403,94"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="17,71,141,111"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="156,88,309,88,309,94,156,94"/>
+<area shape="rect" id="Node000007" href="$classyolo__ros_1_1tracking_1_1utils_1_1KalmanFilterXYAH.html" title="Kalman filter with the (center&#45;x, center&#45;y, aspect, height) state." alt="" coords="433,127,600,167"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="616,141,1236,120,1236,125,616,146"/>
+<area shape="rect" id="Node000008" href="$classyolo__ros_1_1tracking_1_1utils_1_1KalmanFilter.html" title="Abstract 8&#45;dimensional constant&#45;velocity Kalman filter." alt="" coords="14,148,144,189"/>
+<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="159,162,433,148,433,154,160,167"/>
+<area shape="rect" id="Node000011" href="$classyolo__ros_1_1tracking_1_1STrack.html" title="Single&#45;object track with the Kalman state and lifecycle bookkeeping used by the original MIT&#45;licensed..." alt="" coords="288,272,409,313"/>
+<area shape="poly" id="edge12_Node000011_Node000008" title=" " alt="" coords="160,183,213,200,265,223,299,246,327,269,324,274,296,250,262,228,211,205,158,189"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="918,210,1073,266"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="1088,249,1151,247,1182,240,1211,228,1236,210,1256,187,1284,140,1289,142,1261,190,1239,214,1213,233,1183,245,1152,252,1089,254"/>
+<area shape="rect" id="Node000010" title=" " alt="" coords="624,239,782,279"/>
+<area shape="poly" id="edge9_Node000009_Node000010" title=" " alt="" coords="797,250,917,241,917,246,797,255"/>
+<area shape="poly" id="edge10_Node000010_Node000011" title=" " alt="" coords="424,283,623,264,624,269,425,288"/>
+<area shape="rect" id="Node000012" title=" " alt="" coords="12,228,146,253"/>
+<area shape="poly" id="edge11_Node000011_Node000012" title=" " alt="" coords="161,249,264,267,288,273,286,278,263,272,160,254"/>
+<area shape="rect" id="Node000013" title=" " alt="" coords="5,280,153,305"/>
+<area shape="poly" id="edge13_Node000011_Node000013" title=" " alt="" coords="168,290,177,290,264,290,287,290,287,295,264,295,177,295,168,295"/>
+<area shape="rect" id="Node000014" title=" " alt="" coords="11,329,147,370"/>
+<area shape="poly" id="edge14_Node000011_Node000014" title=" " alt="" coords="162,337,263,318,289,311,290,316,264,323,163,342"/>
+<area shape="rect" id="Node000015" title=" " alt="" coords="15,410,143,436"/>
+<area shape="poly" id="edge15_Node000011_Node000015" title=" " alt="" coords="158,416,211,405,262,384,284,368,303,349,332,312,337,315,307,353,288,372,265,389,213,410,159,421"/>
+</map>

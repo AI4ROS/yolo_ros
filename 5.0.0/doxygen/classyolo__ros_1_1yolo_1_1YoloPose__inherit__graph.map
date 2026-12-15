@@ -1,0 +1,5 @@
+<map id="yolo_ros::yolo::YoloPose" name="yolo_ros::yolo::YoloPose">
+<area shape="rect" id="Node000001" title="YOLO human pose model." alt="" coords="5,79,166,105"/>
+<area shape="rect" id="Node000002" href="$classyolo__ros_1_1engine_1_1Model.html" title="Base class for a single ONNX Runtime YOLO model." alt="" coords="8,5,163,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="88,46,88,79,83,79,83,46"/>
+</map>

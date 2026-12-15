@@ -1,0 +1,16 @@
+<map id="yolo_ros/include/yolo_ros/tracking/utils/kalman_filter.hpp" name="yolo_ros/include/yolo_ros/tracking/utils/kalman_filter.hpp">
+<area shape="rect" id="Node000001" title="Kalman filters for the trackers: a common 8&#45;dimensional constant&#45;velocity filter interface plus the X..." alt="" coords="174,5,344,61"/>
+<area shape="rect" id="Node000002" href="$bot__sort_8hpp.html" title="BoT&#45;SORT tracker (XYWH Kalman filter + camera&#45;motion compensation, plus an optional ReID appearance b..." alt="" coords="5,213,177,253"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="160,52,109,74,87,90,69,110,60,135,62,162,70,188,81,211,76,213,66,190,57,163,55,134,65,108,84,86,106,69,158,47"/>
+<area shape="rect" id="Node000003" href="$byte__tracker_8hpp.html" title="ByteTrack tracker: parameters, ROS parameter bridge and the tracker implementation." alt="" coords="429,213,625,253"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="360,59,405,80,447,107,472,132,493,160,521,211,516,214,489,163,468,135,444,111,403,84,358,64"/>
+<area shape="rect" id="Node000004" href="$strack_8hpp.html" title="Single&#45;object track (STrack) with Kalman state and lifecycle bookkeeping for the ByteTrack implementa..." alt="" coords="274,116,434,157"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="297,71,338,115,334,118,293,74"/>
+<area shape="rect" id="Node000006" href="$camera__motion_8hpp.html" title="Global camera&#45;motion estimation for BoT&#45;SORT (sparse optical flow, ORB and ECC), ported from the BoT&#45;..." alt="" coords="79,109,250,165"/>
+<area shape="poly" id="edge7_Node000001_Node000006" title=" " alt="" coords="225,74,192,110,188,107,221,71"/>
+<area shape="poly" id="edge4_Node000004_Node000002" title=" " alt="" coords="285,165,147,215,145,210,284,160"/>
+<area shape="poly" id="edge5_Node000004_Node000003" title=" " alt="" coords="405,163,492,210,489,214,402,167"/>
+<area shape="rect" id="Node000005" href="$matching_8hpp.html" title="IoU cost, score fusion, linear assignment and track&#45;list utilities for ByteTrack." alt="" coords="200,213,406,253"/>
+<area shape="poly" id="edge6_Node000004_Node000005" title=" " alt="" coords="338,172,316,214,311,211,334,169"/>
+<area shape="poly" id="edge8_Node000006_Node000002" title=" " alt="" coords="136,179,108,214,104,211,132,175"/>
+</map>

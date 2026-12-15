@@ -1,0 +1,7 @@
+<map id="yolo_ros::yolo::utils::BoxWithMask" name="yolo_ros::yolo::utils::BoxWithMask">
+<area shape="rect" id="Node000001" title="A Box carrying the mask coefficients of a segmentation prototype blend (one coefficient per prototype..." alt="" coords="102,102,230,143"/>
+<area shape="rect" id="Node000002" href="$structyolo__ros_1_1yolo_1_1utils_1_1Box.html" title="Axis&#45;aligned detection box in original&#45;image pixel coordinates (top&#45;left x1/y1, bottom&#45;right x2/y2),..." alt="" coords="5,5,162,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="105,42,153,100,148,103,101,45"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="185,5,312,31"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="232,45,184,103,180,100,227,42"/>
+</map>

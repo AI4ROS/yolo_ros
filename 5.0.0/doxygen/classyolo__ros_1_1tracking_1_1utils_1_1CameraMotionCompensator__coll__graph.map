@@ -1,0 +1,11 @@
+<map id="yolo_ros::tracking::utils::CameraMotionCompensator" name="yolo_ros::tracking::utils::CameraMotionCompensator">
+<area shape="rect" id="Node000001" title="Estimates the inter&#45;frame affine warp used to compensate camera motion before association." alt="" coords="103,192,322,233"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="28,95,106,121"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="97,128,151,166,185,189,182,194,147,170,94,132"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="5,5,129,46"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="70,61,70,95,64,95,64,61"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="130,95,294,121"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="215,136,215,192,210,192,210,136"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="318,95,493,121"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="373,131,302,170,254,194,252,189,299,166,370,127"/>
+</map>

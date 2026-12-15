@@ -1,0 +1,26 @@
+<map id="yolo_ros::Detect3DPlugin::CameraStream" name="yolo_ros::Detect3DPlugin::CameraStream">
+<area shape="rect" id="Node000001" title="One camera lifted to 3D." alt="" coords="2042,129,2207,170"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="521,142,598,168"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="614,156,732,164,872,168,1858,168,1953,164,2041,157,2042,162,1953,170,1858,173,872,173,732,169,614,162"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="774,62,972,133"/>
+<area shape="poly" id="edge8_Node000008_Node000002" title=" " alt="" coords="613,142,773,113,774,118,614,148"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="251,134,374,175"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="390,152,521,152,521,157,390,157"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="1754,61,1959,131"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="1974,117,2042,130,2040,136,1973,122"/>
+<area shape="rect" id="Node000005" href="$classyolo__ros_1_1ChannelSync.html" title=" " alt="" coords="1464,68,1683,124"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="1699,93,1754,93,1754,99,1699,99"/>
+<area shape="rect" id="Node000006" href="$classyolo__ros_1_1Blackboard.html" title="Thread&#45;safe typed channel bus." alt="" coords="1149,83,1289,109"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="1304,93,1463,93,1463,99,1304,99"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="833,13,913,38"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="929,33,1094,65,1160,80,1159,85,1093,71,928,38"/>
+<area shape="poly" id="edge7_Node000006_Node000008" title=" " alt="" coords="987,94,1148,94,1148,99,987,100"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="454,53,665,94"/>
+<area shape="poly" id="edge9_Node000008_Node000009" title=" " alt="" coords="681,80,774,87,773,92,680,85"/>
+<area shape="rect" id="Node000010" href="$structyolo__ros_1_1Blackboard_1_1ChannelBase.html" title="Type&#45;erased base of every typed channel." alt="" coords="243,53,383,94"/>
+<area shape="poly" id="edge10_Node000009_Node000010" title=" " alt="" coords="399,71,454,71,454,76,399,76"/>
+<area shape="rect" id="Node000011" title=" " alt="" coords="5,53,155,94"/>
+<area shape="poly" id="edge11_Node000010_Node000011" title=" " alt="" coords="170,71,242,71,242,76,170,76"/>
+<area shape="rect" id="Node000012" title=" " alt="" coords="1118,30,1320,56"/>
+<area shape="poly" id="edge12_Node000005_Node000012" title=" " alt="" coords="1336,54,1440,69,1464,73,1463,78,1440,75,1335,60"/>
+</map>

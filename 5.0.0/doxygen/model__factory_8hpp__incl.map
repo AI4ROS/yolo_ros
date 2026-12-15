@@ -1,0 +1,62 @@
+<map id="yolo_ros/include/yolo_ros/yolo/model_factory.hpp" name="yolo_ros/include/yolo_ros/yolo/model_factory.hpp">
+<area shape="rect" id="Node000001" title="Task selection and construction shared by the inference nodes." alt="" coords="437,5,619,46"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="29,264,96,290"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="437,40,361,55,276,80,192,118,152,142,116,170,100,188,88,208,71,250,66,248,83,206,96,184,113,166,149,137,189,113,274,75,360,50,436,35"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="132,345,185,371"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="436,36,377,43,311,55,243,72,178,96,148,112,126,127,82,170,48,202,21,231,12,246,8,261,10,277,19,295,39,316,64,332,91,342,117,349,116,354,89,347,61,337,36,321,15,299,5,279,3,261,7,244,16,228,44,198,78,166,122,122,145,107,176,92,242,67,310,50,376,38,436,30"/>
+<area shape="rect" id="Node000004" href="$model_8hpp.html" title="Base ONNX Runtime model: preprocessing, inference and the postprocessing hook overridden by each YOLO..." alt="" coords="955,94,1130,120"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="620,38,948,88,947,94,619,44"/>
+<area shape="rect" id="Node000006" href="$utils_8hpp.html" title="Shared box, keypoint and parameter types plus the IoU/NMS, letterbox and coordinate&#45;scaling helpers u..." alt="" coords="1438,175,1586,201"/>
+<area shape="poly" id="edge36_Node000001_Node000006" title=" " alt="" coords="619,30,857,52,999,69,1142,91,1315,129,1457,168,1456,173,1314,135,1141,97,999,75,856,57,619,36"/>
+<area shape="poly" id="edge34_Node000004_Node000003" title=" " alt="" coords="955,113,763,122,647,131,528,145,413,164,311,189,228,220,197,238,174,258,164,274,158,292,157,330,152,330,153,292,159,272,170,255,194,234,226,215,309,183,412,159,527,140,646,126,763,117,955,107"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="1014,175,1207,201"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="1055,118,1092,161,1088,165,1051,122"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="1115,118,1425,169,1424,175,1114,123"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="1172,345,1230,371"/>
+<area shape="poly" id="edge35_Node000004_Node000007" title=" " alt="" coords="1109,118,1189,138,1224,151,1247,166,1272,197,1285,227,1285,261,1273,298,1257,320,1238,338,1234,334,1253,317,1268,296,1280,260,1280,228,1268,199,1243,170,1222,156,1188,143,1107,123"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="829,345,981,371"/>
+<area shape="poly" id="edge12_Node000004_Node000008" title=" " alt="" coords="1033,121,1019,139,1006,161,1000,184,1005,207,1013,217,1021,223,1043,230,1064,236,1075,244,1083,255,1091,277,1083,298,1066,317,1044,332,997,350,995,345,1042,327,1062,313,1079,296,1086,277,1079,258,1071,247,1062,241,1041,235,1019,228,1009,221,1000,209,995,184,1002,159,1015,136,1029,118"/>
+<area shape="rect" id="Node000011" title=" " alt="" coords="1334,264,1474,290"/>
+<area shape="poly" id="edge13_Node000004_Node000011" title=" " alt="" coords="1130,110,1175,117,1223,127,1271,143,1316,165,1340,184,1361,206,1392,249,1388,252,1357,209,1336,188,1313,170,1269,148,1222,132,1174,122,1130,115"/>
+<area shape="rect" id="Node000012" title=" " alt="" coords="560,175,722,201"/>
+<area shape="poly" id="edge11_Node000004_Node000012" title=" " alt="" coords="978,123,734,170,714,174,713,169,733,165,977,118"/>
+<area shape="rect" id="Node000013" href="$ort__compat_8hpp_source.html" title=" " alt="" coords="745,168,876,208"/>
+<area shape="poly" id="edge14_Node000004_Node000013" title=" " alt="" coords="1008,123,883,165,882,160,1006,118"/>
+<area shape="rect" id="Node000014" title=" " alt="" coords="1194,264,1259,290"/>
+<area shape="poly" id="edge33_Node000004_Node000014" title=" " alt="" coords="1131,114,1180,132,1203,147,1222,166,1232,186,1237,207,1235,249,1230,248,1231,208,1227,187,1218,169,1200,151,1178,137,1129,119"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="1587,189,1683,196,1733,203,1778,214,1815,228,1839,246,1845,257,1846,270,1841,284,1830,299,1817,307,1798,314,1740,326,1573,344,1389,354,1246,358,1246,353,1389,349,1573,339,1739,321,1796,309,1815,302,1826,295,1836,281,1840,269,1840,259,1835,249,1812,232,1776,219,1732,209,1682,201,1586,194"/>
+<area shape="poly" id="edge7_Node000006_Node000008" title=" " alt="" coords="1516,201,1513,249,1505,276,1488,299,1462,311,1417,321,1286,337,1133,348,996,356,996,350,1132,343,1285,332,1416,316,1460,306,1485,295,1500,274,1508,248,1510,201"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="1549,256,1717,297"/>
+<area shape="poly" id="edge8_Node000006_Node000009" title=" " alt="" coords="1530,199,1595,245,1592,249,1527,203"/>
+<area shape="rect" id="Node000010" title=" " alt="" coords="1741,264,1816,290"/>
+<area shape="poly" id="edge9_Node000006_Node000010" title=" " alt="" coords="1555,199,1730,254,1735,256,1734,261,1728,259,1553,204"/>
+<area shape="poly" id="edge10_Node000006_Node000011" title=" " alt="" coords="1498,203,1433,256,1429,252,1495,199"/>
+<area shape="poly" id="edge19_Node000013_Node000002" title=" " alt="" coords="745,209,735,211,575,231,450,238,325,243,165,259,112,268,111,263,165,254,325,238,450,233,575,226,734,206,744,204"/>
+<area shape="poly" id="edge22_Node000013_Node000003" title=" " alt="" coords="745,209,735,211,683,216,617,218,465,218,388,220,316,226,256,239,211,259,195,273,182,292,167,331,162,329,177,289,190,270,208,254,254,234,315,221,387,215,465,212,617,212,682,211,734,206,744,204"/>
+<area shape="poly" id="edge23_Node000013_Node000007" title=" " alt="" coords="877,195,976,215,1030,232,1082,254,1111,271,1139,292,1182,332,1178,336,1135,296,1108,276,1080,259,1029,237,975,220,876,200"/>
+<area shape="poly" id="edge24_Node000013_Node000008" title=" " alt="" coords="746,210,684,232,660,245,646,258,638,277,646,295,671,313,713,327,815,345,814,350,711,332,669,317,642,299,633,277,642,255,657,241,682,228,744,205"/>
+<area shape="poly" id="edge15_Node000013_Node000014" title=" " alt="" coords="876,200,1180,263,1179,268,875,205"/>
+<area shape="rect" id="Node000015" title=" " alt="" coords="656,264,717,290"/>
+<area shape="poly" id="edge16_Node000013_Node000015" title=" " alt="" coords="784,211,717,257,714,253,781,207"/>
+<area shape="rect" id="Node000016" title=" " alt="" coords="741,264,800,290"/>
+<area shape="poly" id="edge17_Node000013_Node000016" title=" " alt="" coords="804,210,785,251,780,249,799,208"/>
+<area shape="rect" id="Node000017" title=" " alt="" coords="824,264,877,290"/>
+<area shape="poly" id="edge18_Node000013_Node000017" title=" " alt="" coords="822,208,841,249,836,251,817,210"/>
+<area shape="rect" id="Node000018" title=" " alt="" coords="901,264,968,290"/>
+<area shape="poly" id="edge20_Node000013_Node000018" title=" " alt="" coords="840,207,906,253,903,257,837,211"/>
+<area shape="rect" id="Node000019" title=" " alt="" coords="992,264,1069,290"/>
+<area shape="poly" id="edge21_Node000013_Node000019" title=" " alt="" coords="861,206,987,255,985,260,859,211"/>
+<area shape="rect" id="Node000020" href="$provider_8hpp.html" title="Execution&#45;provider selection and ONNX Runtime session&#45;option building for the YOLO engine (CPU / CUDA..." alt="" coords="395,264,580,290"/>
+<area shape="poly" id="edge25_Node000013_Node000020" title=" " alt="" coords="745,209,548,262,547,257,744,204"/>
+<area shape="rect" id="Node000022" href="$logs_8hpp.html" title="ROS&#45;free, printf&#45;style logging used by the inference engine." alt="" coords="221,264,370,290"/>
+<area shape="poly" id="edge30_Node000013_Node000022" title=" " alt="" coords="745,209,735,211,637,227,560,236,483,244,384,259,364,263,363,258,383,254,482,239,559,231,636,222,734,206,744,204"/>
+<area shape="poly" id="edge27_Node000020_Node000003" title=" " alt="" coords="438,293,201,349,200,344,436,287"/>
+<area shape="poly" id="edge29_Node000020_Node000007" title=" " alt="" coords="581,287,644,294,1157,349,1157,355,643,300,581,292"/>
+<area shape="poly" id="edge26_Node000020_Node000008" title=" " alt="" coords="553,287,826,339,825,344,552,293"/>
+<area shape="rect" id="Node000021" title=" " alt="" coords="433,345,543,371"/>
+<area shape="poly" id="edge28_Node000020_Node000021" title=" " alt="" coords="490,290,490,329,485,329,485,290"/>
+<area shape="rect" id="Node000023" title=" " alt="" coords="322,345,382,371"/>
+<area shape="poly" id="edge31_Node000022_Node000023" title=" " alt="" coords="306,288,337,331,332,334,302,291"/>
+<area shape="rect" id="Node000024" title=" " alt="" coords="238,345,298,371"/>
+<area shape="poly" id="edge32_Node000022_Node000024" title=" " alt="" coords="294,291,280,331,275,329,289,289"/>
+</map>

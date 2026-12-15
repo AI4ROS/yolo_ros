@@ -1,0 +1,37 @@
+<map id="yolo_ros::DebugPlugin::CameraStream" name="yolo_ros::DebugPlugin::CameraStream">
+<area shape="rect" id="Node000001" title="One debugged camera." alt="" coords="2234,178,2382,219"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="525,347,602,373"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="618,363,738,373,880,379,1975,379,2024,374,2072,360,2118,340,2161,316,2234,263,2284,217,2288,221,2237,267,2164,321,2120,345,2074,365,2025,379,1975,384,880,384,738,378,618,368"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="782,215,980,286"/>
+<area shape="poly" id="edge8_Node000008_Node000002" title=" " alt="" coords="616,339,781,282,783,287,618,344"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="251,340,374,380"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="390,357,525,357,525,362,390,362"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="1872,163,2076,234"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="2092,196,2233,196,2233,201,2092,201"/>
+<area shape="rect" id="Node000005" href="$classyolo__ros_1_1ChannelSync.html" title=" " alt="" coords="1538,171,1757,226"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="1773,196,1871,196,1871,201,1773,201"/>
+<area shape="rect" id="Node000006" href="$classyolo__ros_1_1Blackboard.html" title="Thread&#45;safe typed channel bus." alt="" coords="1169,143,1310,169"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="1325,161,1508,179,1537,182,1537,187,1508,184,1325,166"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="841,116,921,142"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="937,143,1004,157,1089,161,1168,159,1169,164,1089,167,1003,162,936,148"/>
+<area shape="rect" id="Node000015" href="$classyolo__ros_1_1ConsumerQueue.html" title=" " alt="" coords="1126,66,1353,107"/>
+<area shape="poly" id="edge16_Node000015_Node000007" title=" " alt="" coords="936,120,1125,97,1125,103,937,125"/>
+<area shape="poly" id="edge7_Node000006_Node000008" title=" " alt="" coords="994,223,1101,190,1125,177,1168,165,1170,170,1127,182,1103,195,995,228"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="458,230,669,271"/>
+<area shape="poly" id="edge9_Node000008_Node000009" title=" " alt="" coords="685,248,782,248,782,253,685,253"/>
+<area shape="rect" id="Node000010" href="$structyolo__ros_1_1Blackboard_1_1ChannelBase.html" title="Type&#45;erased base of every typed channel." alt="" coords="243,230,383,271"/>
+<area shape="poly" id="edge10_Node000009_Node000010" title=" " alt="" coords="398,248,457,248,457,253,398,253"/>
+<area shape="rect" id="Node000011" title=" " alt="" coords="5,230,155,271"/>
+<area shape="poly" id="edge11_Node000010_Node000011" title=" " alt="" coords="170,248,242,248,242,253,170,253"/>
+<area shape="rect" id="Node000012" title=" " alt="" coords="1138,192,1340,218"/>
+<area shape="poly" id="edge12_Node000005_Node000012" title=" " alt="" coords="1356,203,1508,202,1537,201,1537,206,1508,207,1356,208"/>
+<area shape="rect" id="Node000013" href="$classyolo__ros_1_1ChannelReader.html" title=" " alt="" coords="1860,85,2088,126"/>
+<area shape="poly" id="edge13_Node000001_Node000013" title=" " alt="" coords="2066,127,2210,168,2235,175,2234,180,2209,173,2065,133"/>
+<area shape="rect" id="Node000014" title=" " alt="" coords="1532,67,1762,122"/>
+<area shape="poly" id="edge14_Node000013_Node000014" title=" " alt="" coords="1778,96,1860,99,1860,104,1778,101"/>
+<area shape="poly" id="edge15_Node000014_Node000015" title=" " alt="" coords="1369,86,1532,90,1531,95,1369,92"/>
+<area shape="rect" id="Node000016" title=" " alt="" coords="798,5,964,61"/>
+<area shape="poly" id="edge17_Node000015_Node000016" title=" " alt="" coords="979,45,1126,67,1125,72,978,50"/>
+<area shape="rect" id="Node000017" title=" " alt="" coords="454,13,673,54"/>
+<area shape="poly" id="edge18_Node000016_Node000017" title=" " alt="" coords="689,30,798,30,798,36,689,36"/>
+</map>

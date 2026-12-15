@@ -1,0 +1,21 @@
+<map id="yolo_ros::ChannelSync&lt; Msgs &gt;" name="yolo_ros::ChannelSync&lt; Msgs &gt;">
+<area shape="rect" id="Node000001" title="Synchronizes N blackboard channels with the ApproximateTime policy." alt="" coords="1455,74,1606,115"/>
+<area shape="rect" id="Node000002" href="$classyolo__ros_1_1Blackboard.html" title="Thread&#45;safe typed channel bus." alt="" coords="1149,55,1289,80"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1305,72,1455,85,1455,91,1304,78"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="833,24,913,50"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="929,39,1149,59,1148,64,928,44"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="774,74,972,144"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="987,94,1093,81,1148,74,1148,80,1094,87,987,99"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="521,65,598,91"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="614,81,774,97,774,102,613,86"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="251,57,374,97"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="390,75,521,75,521,81,390,80"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="454,117,665,157"/>
+<area shape="poly" id="edge6_Node000004_Node000007" title=" " alt="" coords="681,135,750,131,774,128,774,133,751,136,681,141"/>
+<area shape="rect" id="Node000008" href="$structyolo__ros_1_1Blackboard_1_1ChannelBase.html" title="Type&#45;erased base of every typed channel." alt="" coords="243,122,383,163"/>
+<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="399,138,454,137,454,142,399,143"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="5,122,155,163"/>
+<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="170,140,242,140,242,145,170,145"/>
+<area shape="rect" id="Node000010" title=" " alt="" coords="1118,108,1320,134"/>
+<area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="1335,118,1431,112,1454,109,1455,114,1431,117,1335,124"/>
+</map>
