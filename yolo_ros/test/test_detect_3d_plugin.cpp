@@ -536,7 +536,11 @@ TEST_F(Detect3DPluginTest, UsesDepthStampForTransform) {
   tf_buffer.setTransform(stamped, "test", false);
 
   geometry_msgs::msg::TransformStamped latest;
-  latest.header.stamp = clock->now();
+  // Keep the later transform inside tf2's default 10 s cache. Using
+  // clock->now() (a system time decades after the depth stamp) prunes the
+  // stamp-90 transform on Foxy, so the lookup falls back to this one.
+  latest.header.stamp.sec = 91;
+  latest.header.stamp.nanosec = 0;
   latest.header.frame_id = "base_link";
   latest.child_frame_id = "camera";
   latest.transform.rotation.w = 1.0;
