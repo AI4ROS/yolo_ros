@@ -149,7 +149,7 @@ debug:
 
 `DetectionPlugin` runs directly on the single-camera case and batches (up to `batch.max_size`) when it selects several cameras. A dynamic-batch ONNX export gives true batching (the mirror's `dynamic/` files are); a fixed-batch model still works by chunking to the batch axis baked into the graph, so a stock batch-1 export simply processes one image per inference. Outputs stay camera-prefixed (`cam0/detections`, `cam1/detections`, ...). See the [multi-camera pipelines guide](pipelines.md) for the full example and the batching-scaling numbers.
 
-With TensorRT, ONNX Runtime 1.6 only reuses a cached engine when the input batch size is inside the optimization profile saved with it. The scheduler produces variable batch sizes (the first frame often arrives alone), so the engine can be rebuilt for several minutes on the first inference. Set `batch.pad_to` (CLI `pad_to_batch:=`) to a stable size (usually the camera count, e.g. `4`) to keep the profile valid and the cached engine reusable.
+Multi-camera dynamic-batch models are padded to a stable batch size (`min(camera count, batch.max_size)`) automatically, because the scheduler produces variable batch sizes (independent cameras arrive asynchronously and the first frame often arrives alone). Without a stable shape, ONNX Runtime's CUDA EP re-plans every convolution's cuDNN execution on each batch-size change, and ONNX Runtime 1.6's TensorRT provider can rebuild its engine for several minutes; padding keeps both the cuDNN plans and the TensorRT optimization profile valid. Set `batch.pad_to` (CLI `pad_to_batch:=`) to override the automatic size.
 
 ## Topics
 

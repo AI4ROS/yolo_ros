@@ -250,6 +250,23 @@ bool DetectionPlugin::activate() {
     return false;
   }
 
+  // With several cameras the scheduler emits batches of varying size depending
+  // on frame arrival. Pad dynamic-batch models to a stable size by default so
+  // ONNX Runtime does not rebuild its per-conv cuDNN execution plans after
+  // every batch-size change (and TensorRT does not rebuild its engine profile).
+  const int64_t effective_pad = engine::resolve_pad_to_batch(
+      this->yolo_params_.pad_to_batch, this->model_->has_dynamic_batch(),
+      this->cameras_.size(), this->max_batch_size_);
+
+  if (effective_pad != this->yolo_params_.pad_to_batch) {
+    this->yolo_params_.pad_to_batch = static_cast<int>(effective_pad);
+    this->model_->set_pad_to_batch(effective_pad);
+    RCLCPP_INFO(this->context_->logger,
+                "Padding dynamic batches to %lld image(s) to keep the input "
+                "shape stable across cameras",
+                static_cast<long long>(effective_pad));
+  }
+
   if (this->cameras_.size() > 1) {
     this->scheduler_ = std::make_unique<engine::BatchScheduler<PendingFrame>>(
         this->cameras_.size(), this->max_batch_size_);

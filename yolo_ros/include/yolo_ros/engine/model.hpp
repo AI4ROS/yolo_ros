@@ -39,6 +39,7 @@
 
 #include "yolo_ros/engine/ort_compat.hpp"
 
+#include <algorithm>
 #include <cstddef>
 #include <string>
 #include <vector>
@@ -70,6 +71,35 @@ inline std::size_t resolve_batch_chunk(int64_t fixed_batch,
   }
 
   return count;
+}
+
+/// @brief Effective batch padding for a multi-camera detection pipeline.
+///
+/// An explicit @p configured_pad_to (> 0) wins. Otherwise a dynamic-batch
+/// model shared by several cameras pads to the largest batch the scheduler can
+/// emit (`min(camera_count, max_batch_size)`), so every session call receives
+/// the same shape: ONNX Runtime's CUDA EP keeps a cuDNN execution plan per
+/// convolution only for the last shape and re-plans all of them after any
+/// batch-size change, which otherwise stalls every partial batch (common when
+/// independent cameras publish asynchronously).
+/// @param configured_pad_to User-configured `batch.pad_to` (0 = auto).
+/// @param dynamic_batch Whether the model has a dynamic batch axis.
+/// @param camera_count Number of cameras selected by the detector.
+/// @param max_batch_size Scheduler batch ceiling (`batch.max_size`).
+/// @return Images per inference batch to pad to, or 0 for no padding.
+inline int64_t resolve_pad_to_batch(int64_t configured_pad_to,
+                                    bool dynamic_batch,
+                                    std::size_t camera_count,
+                                    std::size_t max_batch_size) {
+  if (configured_pad_to > 0) {
+    return configured_pad_to;
+  }
+
+  if (!dynamic_batch || camera_count <= 1 || max_batch_size <= 1) {
+    return 0;
+  }
+
+  return static_cast<int64_t>(std::min(camera_count, max_batch_size));
 }
 
 /// @brief Base class for a single ONNX Runtime YOLO model.
@@ -122,6 +152,16 @@ public:
   /// @brief Configured batch padding for a dynamic batch axis.
   /// @return Images per inference batch, or 0 when padding is disabled.
   int64_t pad_to_batch() const { return this->pad_to_batch_; }
+
+  /// @brief Whether the model batch axis is dynamic.
+  /// @return True when the graph accepts a variable batch size.
+  bool has_dynamic_batch() const { return this->fixed_batch_ == 0; }
+
+  /// @brief Override the batch padding after construction.
+  /// @param pad_to_batch Images per inference batch (<= 0 disables padding).
+  void set_pad_to_batch(int64_t pad_to_batch) {
+    this->pad_to_batch_ = std::max<int64_t>(0, pad_to_batch);
+  }
 
   /// @brief Confidence threshold for detections, in [0, 1]. @see detect()
   float conf_threshold{0.5}; // Confidence threshold for detections

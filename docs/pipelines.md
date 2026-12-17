@@ -34,7 +34,7 @@ The whole pipeline lives in a single params file: the node-level `cameras` list 
         filename: dynamic/yolo26m.onnx # dynamic-batch export
       batch:
         max_size: 8
-        pad_to: 2 # optional: pin the TensorRT profile to the camera count
+        pad_to: 2 # optional: defaults to the camera count (stable CUDA/TensorRT shape)
     tracking:
       plugin: yolo_ros/TrackingPlugin
       cameras: ["cam0", "cam1"]
@@ -108,4 +108,4 @@ Batching is a **throughput** optimization, not a latency one: per-image latency 
 |                            4 |       21.6 ms · 186 img/s |       13.9 ms · 287 img/s |
 | 4 × unbatched (same session) | 24.9 ms total · 161 img/s | 16.9 ms total · 237 img/s |
 
-Batching 4 cameras buys ~15-20 % more aggregate throughput than four unbatched runs; the execution provider is the larger lever (~+50 % for TensorRT fp16 over CUDA fp32). The dynamic-batch export itself costs ~0-8 % per image versus the static batch-1 model. These are saturated-batch numbers - with real cameras the latest-frame queue drops stale frames, so partial batches are cheaper and per-camera latency stays bounded. See the [model export guide](models.md#dynamic-batch-export-multi-camera-pipelines) for the dynamic-batch export.
+Batching 4 cameras buys ~15-20 % more aggregate throughput than four unbatched runs; the execution provider is the larger lever (~+50 % for TensorRT fp16 over CUDA fp32). The dynamic-batch export itself costs ~0-8 % per image versus the static batch-1 model. These are saturated-batch numbers - with real cameras the latest-frame queue drops stale frames, and partial batches are padded to a stable shape (`min(camera count, batch.max_size)` unless `batch.pad_to` overrides it) so cuDNN execution plans and TensorRT profiles stay cached; per-camera latency stays bounded. See the [model export guide](models.md#dynamic-batch-export-multi-camera-pipelines) for the dynamic-batch export.

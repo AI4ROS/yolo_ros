@@ -53,6 +53,19 @@ TEST(BatchSizing, DynamicBatchWithoutPaddingUsesImageCount) {
   EXPECT_EQ(yolo_ros::engine::resolve_batch_chunk(0, -1, 2), 2u);
 }
 
+TEST(BatchSizing, AutoPadsDynamicMultiCameraToStableBatch) {
+  // Unset pad_to with a dynamic model and several cameras pads to the largest
+  // batch the scheduler can emit, keeping the session input shape constant.
+  EXPECT_EQ(yolo_ros::engine::resolve_pad_to_batch(0, true, 3, 8), 3);
+  EXPECT_EQ(yolo_ros::engine::resolve_pad_to_batch(0, true, 10, 8), 8);
+  // Single-camera, fixed-batch and batch-1 configurations need no padding.
+  EXPECT_EQ(yolo_ros::engine::resolve_pad_to_batch(0, true, 1, 8), 0);
+  EXPECT_EQ(yolo_ros::engine::resolve_pad_to_batch(0, false, 3, 8), 0);
+  EXPECT_EQ(yolo_ros::engine::resolve_pad_to_batch(0, true, 3, 1), 0);
+  // An explicit override wins.
+  EXPECT_EQ(yolo_ros::engine::resolve_pad_to_batch(4, true, 3, 8), 4);
+}
+
 // Splitting a batched output tensor into per-image {1, ...} views is what lets
 // the unchanged task postprocessors read one image at a time.
 TEST(BatchSlicing, SplitsBatchedTensorPerImage) {

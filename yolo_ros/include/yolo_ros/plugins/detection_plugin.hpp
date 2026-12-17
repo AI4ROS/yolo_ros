@@ -95,8 +95,8 @@ public:
   /// @return The clamped cap on published detections (0 drops all of them).
   int max_det() const { return this->yolo_params_.max_det; }
 
-  /// @brief Effective batch padding after clamping in get_params()
-  /// (diagnostics).
+  /// @brief Effective batch padding after clamping and multi-camera auto
+  /// resolution in activate() (diagnostics).
   /// @return Images per inference batch, or 0 when padding is disabled.
   int pad_to_batch() const { return this->yolo_params_.pad_to_batch; }
 
