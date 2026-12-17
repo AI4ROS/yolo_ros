@@ -8,22 +8,22 @@
 # "yolo"). If you change `namespace:=`, update the block name to match.
 /yolo/yolo_node:
   ros__parameters:
-    plugins: ["detection", "tracking", "debug"]
-    cameras: ["cam0", "cam1"]
+    plugins: ["detection", "tracking", "detection3d", "debug"]
+    cameras: ["cam0"]
     cam0:
       rgb:
-        topic: /cam0/image_raw
+        topic: /camera/rgb/image_raw
         reliability: 1
-    cam1:
-      rgb:
-        topic: /cam1/image_raw
+      depth:
+        topic: /camera/depth/image_raw
+        info_topic: /camera/depth/camera_info
         reliability: 1
     detection:
       plugin: yolo_ros/DetectionPlugin
-      cameras: ["cam0", "cam1"]
+      cameras: ["cam0"]
       model:
         repo: unileon-robotics/YOLO26-ONNX
-        filename: dynamic/yolo26s.onnx
+        filename: yolo26s.onnx
       inference:
         threshold: 0.7
         iou: 0.45
@@ -33,11 +33,9 @@
         width: 640
         height: 480
       provider: cuda
-      batch:
-        max_size: 2
     tracking:
       plugin: yolo_ros/TrackingPlugin
-      cameras: ["cam0", "cam1"]
+      cameras: ["cam0"]
       tracker_type: bytetrack
       track:
         high_thresh: 0.25
@@ -46,10 +44,27 @@
         buffer: 30
         match_thresh: 0.8
         fuse_score: true
+    detection3d:
+      plugin: yolo_ros/Detect3DPlugin
+      cameras: ["cam0"]
+      target_frame: base_link
+      cluster:
+        enable: false
+        method: soft
+        tolerance: 0.05
+        depth_band: 0.40
+        min_points: 20
+        confidence: 0.25
+        dbscan_min_samples: 8
+        voxel_size: 0.05
+      filter:
+        enable: true
+        alpha: 0.5
+        max_jump: 1.0
+        timeout: 2.0
     debug:
       plugin: yolo_ros/DebugPlugin
-      cameras: ["cam0", "cam1"]
+      cameras: ["cam0"]
       marker_lifetime: 0.5
       compressed:
         enable: true
-        quality: 80
