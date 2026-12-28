@@ -1,0 +1,28 @@
+var classyolo__ros_1_1DetectionPlugin =
+[
+    [ "CameraStream", "structyolo__ros_1_1DetectionPlugin_1_1CameraStream.html", "structyolo__ros_1_1DetectionPlugin_1_1CameraStream" ],
+    [ "PendingFrame", "classyolo__ros_1_1DetectionPlugin.html#aabe7b7b0760227cf9109c67489a85158", null ],
+    [ "activate", "classyolo__ros_1_1DetectionPlugin.html#ad9514f29ba05362fee3aefd6a2399c50", null ],
+    [ "create_model", "classyolo__ros_1_1DetectionPlugin.html#aa6e78643400ea60471dabfa74ca32ed5", null ],
+    [ "deactivate", "classyolo__ros_1_1DetectionPlugin.html#a23c13ffdfa6d4bc285fb9f636b58e01a", null ],
+    [ "declare_params", "classyolo__ros_1_1DetectionPlugin.html#ab05b1492121f7689b75f4083aeada4c3", null ],
+    [ "detect_and_filter", "classyolo__ros_1_1DetectionPlugin.html#ae5923c71f479d35773cfbfac00a43b9a", null ],
+    [ "get_params", "classyolo__ros_1_1DetectionPlugin.html#ab676621c89fb41930cf1f02f807550d7", null ],
+    [ "img_height", "classyolo__ros_1_1DetectionPlugin.html#a55a5280ba9a09d92c76c37f54217c5b3", null ],
+    [ "img_width", "classyolo__ros_1_1DetectionPlugin.html#a1ca0781cd2b52616df28c83f1f36ab18", null ],
+    [ "max_batch_size", "classyolo__ros_1_1DetectionPlugin.html#aecf7d390cec3e4ab863b95cdcd8d87a9", null ],
+    [ "max_det", "classyolo__ros_1_1DetectionPlugin.html#af7bdcbffe1bfa8286118e90e69e1d1c2", null ],
+    [ "output_channel", "classyolo__ros_1_1DetectionPlugin.html#aa081d15c118cbe75227a2b5972494b11", null ],
+    [ "pad_to_batch", "classyolo__ros_1_1DetectionPlugin.html#a34770a75d03513fc166d995fefe489cf", null ],
+    [ "process_batch", "classyolo__ros_1_1DetectionPlugin.html#a53a8b0d11cf976b122e82346dfa69776", null ],
+    [ "publish", "classyolo__ros_1_1DetectionPlugin.html#aaad22ccc3fd094e84b186306dc0268b7", null ],
+    [ "run", "classyolo__ros_1_1DetectionPlugin.html#a94068fbceb6fcef6c75a976a209816f1", null ],
+    [ "setup", "classyolo__ros_1_1DetectionPlugin.html#adca2cb1feb853c3831a4ef0f5657153a", null ],
+    [ "cameras_", "classyolo__ros_1_1DetectionPlugin.html#a5fc0946b378ea606bae5d747161af611", null ],
+    [ "context_", "classyolo__ros_1_1DetectionPlugin.html#aa8d48528a8e95db389d3709e52033638", null ],
+    [ "last_frame_", "classyolo__ros_1_1DetectionPlugin.html#a4f63b843cfa50dc47006378be6808105", null ],
+    [ "max_batch_size_", "classyolo__ros_1_1DetectionPlugin.html#a4e0059b207ed4295c4ade885531914de", null ],
+    [ "model_", "classyolo__ros_1_1DetectionPlugin.html#ad486a87545dce715236d05b029420e7d", null ],
+    [ "scheduler_", "classyolo__ros_1_1DetectionPlugin.html#a732b6709e0dc1e34cb94567e6dd9cab0", null ],
+    [ "yolo_params_", "classyolo__ros_1_1DetectionPlugin.html#a0152daab71495c534ab90aba14d37fbe", null ]
+];

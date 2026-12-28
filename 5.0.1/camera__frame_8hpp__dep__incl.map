@@ -1,0 +1,20 @@
+<map id="yolo_ros/include/yolo_ros/camera/camera_frame.hpp" name="yolo_ros/include/yolo_ros/camera/camera_frame.hpp">
+<area shape="rect" id="Node000001" title="Zero&#45;copy synchronized camera frame shared through the blackboard." alt="" coords="440,5,645,46"/>
+<area shape="rect" id="Node000002" href="$camera__streams_8hpp.html" title="Node&#45;level camera definitions and per&#45;camera synchronized streams." alt="" coords="5,102,224,142"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="438,52,205,103,204,98,437,47"/>
+<area shape="rect" id="Node000006" href="$debug__plugin_8hpp.html" title="Draws detections onto images and publishes RViz markers." alt="" coords="248,102,443,142"/>
+<area shape="poly" id="edge6_Node000001_Node000006" title=" " alt="" coords="489,55,388,103,385,99,486,51"/>
+<area shape="rect" id="Node000007" href="$detect__3d__plugin_8hpp.html" title="Lifts 2D detections and keypoints into 3D using depth + tf2." alt="" coords="466,94,619,150"/>
+<area shape="poly" id="edge7_Node000001_Node000007" title=" " alt="" coords="545,61,545,93,540,93,540,61"/>
+<area shape="rect" id="Node000008" href="$detection__plugin_8hpp.html" title="Merged single/multi&#45;camera YOLO inference plugin." alt="" coords="643,94,791,150"/>
+<area shape="poly" id="edge8_Node000001_Node000008" title=" " alt="" coords="594,51,668,91,665,96,591,56"/>
+<area shape="rect" id="Node000009" href="$tracking__plugin_8hpp.html" title="Multi&#45;object tracking over synchronized camera frames + detections." alt="" coords="816,94,957,150"/>
+<area shape="poly" id="edge9_Node000001_Node000009" title=" " alt="" coords="639,48,805,91,816,95,815,100,803,97,638,53"/>
+<area shape="rect" id="Node000003" href="$yolo__node_8hpp.html" title="The single lifecycle node hosting every pipeline plugin." alt="" coords="32,286,197,327"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="97,157,80,198,77,218,80,238,90,263,102,285,98,287,85,265,75,239,71,218,75,197,92,155"/>
+<area shape="rect" id="Node000005" href="$plugin__host_8hpp.html" title="Loads plugins, runs their lifecycle and owns their worker threads." alt="" coords="89,198,268,238"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="139,154,167,196,163,199,134,157"/>
+<area shape="rect" id="Node000004" href="$yolo__main_8cpp.html" title="Entry point of the single YoloNode executable." alt="" coords="26,375,203,401"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="117,343,117,374,112,374,112,343"/>
+<area shape="poly" id="edge5_Node000005_Node000003" title=" " alt="" coords="157,252,131,287,127,284,153,249"/>
+</map>

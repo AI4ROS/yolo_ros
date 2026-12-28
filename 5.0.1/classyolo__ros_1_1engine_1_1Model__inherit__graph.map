@@ -1,0 +1,13 @@
+<map id="yolo_ros::engine::Model" name="yolo_ros::engine::Model">
+<area shape="rect" id="Node000001" title="Base class for a single ONNX Runtime YOLO model." alt="" coords="5,104,160,130"/>
+<area shape="rect" id="Node000002" href="$classyolo__ros_1_1yolo_1_1YoloClassify.html" title="Image&#45;level classifier (YOLO cls models)." alt="" coords="211,5,387,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="113,92,157,65,207,40,237,29,239,34,209,45,159,70,116,97"/>
+<area shape="rect" id="Node000003" href="$classyolo__ros_1_1yolo_1_1YoloDetect.html" title="Standard YOLO object detector (no mask/keypoints)." alt="" coords="215,55,383,80"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="157,97,239,78,240,84,158,103"/>
+<area shape="rect" id="Node000004" href="$classyolo__ros_1_1yolo_1_1YoloOBB.html" title="Oriented (rotated) bounding box detection." alt="" coords="220,104,378,130"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="175,114,219,114,219,120,175,120"/>
+<area shape="rect" id="Node000005" href="$classyolo__ros_1_1yolo_1_1YoloPose.html" title="YOLO human pose model." alt="" coords="219,153,379,179"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="158,131,240,150,239,155,157,136"/>
+<area shape="rect" id="Node000006" href="$classyolo__ros_1_1yolo_1_1YoloSegment.html" title="YOLO instance segmentation model." alt="" coords="208,203,390,228"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="116,137,159,164,209,189,239,200,237,205,207,194,157,168,113,141"/>
+</map>

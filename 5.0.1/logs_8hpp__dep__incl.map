@@ -1,0 +1,21 @@
+<map id="yolo_ros/include/yolo_ros/utils/logs.hpp" name="yolo_ros/include/yolo_ros/utils/logs.hpp">
+<area shape="rect" id="Node000001" title="ROS&#45;free, printf&#45;style logging used by the inference engine." alt="" coords="533,5,674,46"/>
+<area shape="rect" id="Node000002" href="$ort__compat_8hpp_source.html" title=" " alt="" coords="513,94,694,135"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="606,62,606,94,601,94,601,62"/>
+<area shape="rect" id="Node000003" href="$model_8hpp.html" title="Base ONNX Runtime model: preprocessing, inference and the postprocessing hook overridden by each YOLO..." alt="" coords="528,183,679,223"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="606,150,606,182,601,182,601,150"/>
+<area shape="rect" id="Node000004" href="$detection__plugin_8hpp.html" title="Merged single/multi&#45;camera YOLO inference plugin." alt="" coords="5,271,154,327"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="513,217,350,239,165,274,155,277,154,271,164,269,349,234,512,212"/>
+<area shape="rect" id="Node000005" href="$classify_8hpp.html" title="Image&#45;level classification task (YOLO cls models)." alt="" coords="178,279,323,320"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="514,228,336,274,313,281,311,276,335,269,512,223"/>
+<area shape="rect" id="Node000006" href="$detect_8hpp.html" title="Object detection task: decode raw YOLO tensors into boxes and NMS." alt="" coords="348,279,489,320"/>
+<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="552,233,458,281,456,276,550,228"/>
+<area shape="rect" id="Node000007" href="$model__factory_8hpp.html" title="Task selection and construction shared by the inference nodes." alt="" coords="512,279,695,320"/>
+<area shape="poly" id="edge6_Node000003_Node000007" title=" " alt="" coords="606,239,606,278,601,278,601,239"/>
+<area shape="rect" id="Node000008" href="$obb_8hpp.html" title="Oriented (rotated) bounding box task with its own per&#45;class rotated NMS." alt="" coords="718,279,860,320"/>
+<area shape="poly" id="edge7_Node000003_Node000008" title=" " alt="" coords="657,228,751,276,749,281,655,233"/>
+<area shape="rect" id="Node000009" href="$pose_8hpp.html" title="Human pose task: detection boxes plus 2D keypoints." alt="" coords="884,279,1025,320"/>
+<area shape="poly" id="edge8_Node000003_Node000009" title=" " alt="" coords="695,223,872,269,895,276,894,281,871,274,693,228"/>
+<area shape="rect" id="Node000010" href="$segment_8hpp.html" title="Instance segmentation task: detection boxes plus mask coefficients." alt="" coords="1049,279,1200,320"/>
+<area shape="poly" id="edge9_Node000003_Node000010" title=" " alt="" coords="695,212,855,234,1037,269,1064,276,1063,281,1036,274,854,240,694,217"/>
+</map>

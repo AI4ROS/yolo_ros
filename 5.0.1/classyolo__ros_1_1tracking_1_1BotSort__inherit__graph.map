@@ -1,0 +1,5 @@
+<map id="yolo_ros::tracking::BotSort" name="yolo_ros::tracking::BotSort">
+<area shape="rect" id="Node000001" title="BoT&#45;SORT implementation based on the reference BoT&#45;SORT tracker (MIT). See THIRD_PARTY_NOTICES...." alt="" coords="5,94,127,135"/>
+<area shape="rect" id="Node000002" href="$classyolo__ros_1_1tracking_1_1Tracker.html" title="Abstract multi&#45;object tracker interface." alt="" coords="5,5,127,46"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="69,62,69,94,63,94,63,62"/>
+</map>

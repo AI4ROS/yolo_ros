@@ -1,0 +1,9 @@
+<map id="yolo_ros::CameraFrame" name="yolo_ros::CameraFrame">
+<area shape="rect" id="Node000001" title="One synchronized camera sample: RGB plus optional depth and CameraInfo." alt="" coords="363,81,520,107"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="21,9,207,49"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="223,42,339,64,396,78,395,83,338,69,222,47"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="5,74,223,115"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="238,92,362,92,362,97,238,97"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="74,139,154,164"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="170,144,250,135,338,120,397,105,398,110,339,125,250,140,170,149"/>
+</map>

@@ -1,0 +1,17 @@
+<map id="yolo_ros/include/yolo_ros/tracking/utils/camera_motion.hpp" name="yolo_ros/include/yolo_ros/tracking/utils/camera_motion.hpp">
+<area shape="rect" id="Node000001" title="Global camera&#45;motion estimation for BoT&#45;SORT (sparse optical flow, ORB and ECC), ported from the BoT&#45;..." alt="" coords="141,5,312,61"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,116,59,142"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="172,64,72,112,70,107,169,59"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="83,116,141,142"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="195,64,140,109,136,105,192,59"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="165,116,288,142"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="229,62,229,101,224,101,224,62"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="312,116,472,142"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="276,59,359,106,356,111,273,64"/>
+<area shape="rect" id="Node000006" href="$kalman__filter_8hpp.html" title="Kalman filters for the trackers: a common 8&#45;dimensional constant&#45;velocity filter interface plus the X..." alt="" coords="496,109,643,150"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="313,55,484,102,482,107,312,61"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="507,198,557,223"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="563,151,547,184,542,182,558,149"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="581,198,632,223"/>
+<area shape="poly" id="edge7_Node000006_Node000008" title=" " alt="" coords="581,149,597,182,592,184,576,151"/>
+</map>

@@ -1,0 +1,4 @@
+var searchData=
+[
+  ['weights_20via_20bot_20sort_0',['FastReID SBS-S50 (Apache-2.0 code, MIT weights via BoT-SORT)',['../md_docs_2models.html#fastreid-sbs-s50-apache-20-code-mit-weights-via-bot-sort',1,'']]]
+];

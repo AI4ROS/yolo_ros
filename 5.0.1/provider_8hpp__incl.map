@@ -1,0 +1,11 @@
+<map id="yolo_ros/include/yolo_ros/engine/provider.hpp" name="yolo_ros/include/yolo_ros/engine/provider.hpp">
+<area shape="rect" id="Node000001" title="Execution&#45;provider selection and ONNX Runtime session&#45;option building for the YOLO engine (CPU / CUDA..." alt="" coords="178,5,341,46"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,94,157,120"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="216,49,123,90,121,85,214,44"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="181,94,234,120"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="249,48,226,82,222,79,245,45"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="258,94,368,120"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="275,45,299,80,294,83,271,48"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="392,94,450,120"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="301,44,384,84,381,89,299,49"/>
+</map>

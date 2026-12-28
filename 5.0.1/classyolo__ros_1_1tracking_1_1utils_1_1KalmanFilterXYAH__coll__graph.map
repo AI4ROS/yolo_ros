@@ -1,0 +1,5 @@
+<map id="yolo_ros::tracking::utils::KalmanFilterXYAH" name="yolo_ros::tracking::utils::KalmanFilterXYAH">
+<area shape="rect" id="Node000001" title="Kalman filter with the (center&#45;x, center&#45;y, aspect, height) state." alt="" coords="5,94,173,135"/>
+<area shape="rect" id="Node000002" href="$classyolo__ros_1_1tracking_1_1utils_1_1KalmanFilter.html" title="Abstract 8&#45;dimensional constant&#45;velocity Kalman filter." alt="" coords="24,5,154,46"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="92,62,92,94,86,94,86,62"/>
+</map>

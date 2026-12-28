@@ -1,0 +1,5 @@
+<map id="yolo_ros::yolo::YoloDetect" name="yolo_ros::yolo::YoloDetect">
+<area shape="rect" id="Node000001" title="Standard YOLO object detector (no mask/keypoints)." alt="" coords="5,79,174,105"/>
+<area shape="rect" id="Node000002" href="$classyolo__ros_1_1engine_1_1Model.html" title="Base class for a single ONNX Runtime YOLO model." alt="" coords="12,5,167,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="92,46,92,79,87,79,87,46"/>
+</map>

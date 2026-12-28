@@ -1,0 +1,5 @@
+<map id="yolo_ros/include/yolo_ros/3d/depth_utils.hpp" name="yolo_ros/include/yolo_ros/3d/depth_utils.hpp">
+<area shape="rect" id="Node000001" title="Robust depth statistics and 2D to 3D lifting for detection boxes and pose keypoints." alt="" coords="5,5,161,46"/>
+<area shape="rect" id="Node000002" href="$detect__3d__plugin_8hpp.html" title="Lifts 2D detections and keypoints into 3D using depth + tf2." alt="" coords="7,94,159,150"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="86,61,86,93,80,93,80,61"/>
+</map>

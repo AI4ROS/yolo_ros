@@ -1,0 +1,5 @@
+<map id="yolo_ros::BlackboardFilter&lt; M &gt;" name="yolo_ros::BlackboardFilter&lt; M &gt;">
+<area shape="rect" id="Node000001" title="message_filters source fed from a blackboard consumer queue." alt="" coords="14,79,217,105"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,5,226,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="118,46,118,79,113,79,113,46"/>
+</map>

@@ -1,0 +1,9 @@
+<map id="yolo_ros/include/yolo_ros/3d/temporal_filter.hpp" name="yolo_ros/include/yolo_ros/3d/temporal_filter.hpp">
+<area shape="rect" id="Node000001" title="Exponential moving average filter for 3D boxes, keyed by track id." alt="" coords="51,5,224,46"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,102,59,127"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="115,49,60,94,57,90,112,44"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="82,102,192,127"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="140,47,140,86,135,86,135,47"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="217,94,386,135"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="176,44,252,84,250,89,173,49"/>
+</map>

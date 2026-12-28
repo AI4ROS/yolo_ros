@@ -1,0 +1,12 @@
+<map id="yolo_ros/include/yolo_ros/tracking/strack.hpp" name="yolo_ros/include/yolo_ros/tracking/strack.hpp">
+<area shape="rect" id="Node000001" title="Single&#45;object track (STrack) with Kalman state and lifecycle bookkeeping for the ByteTrack implementa..." alt="" coords="5,5,166,46"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="54,183,104,208"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="72,48,58,69,47,95,43,114,47,134,63,169,58,171,42,135,38,114,42,93,53,67,67,45"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="57,102,114,127"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="88,47,88,86,83,86,83,47"/>
+<area shape="rect" id="Node000004" href="$kalman__filter_8hpp.html" title="Kalman filters for the trackers: a common 8&#45;dimensional constant&#45;velocity filter interface plus the X..." alt="" coords="138,94,286,135"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="116,44,173,83,170,87,113,49"/>
+<area shape="poly" id="edge4_Node000004_Node000002" title=" " alt="" coords="180,138,114,177,111,172,178,133"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="186,183,238,208"/>
+<area shape="poly" id="edge5_Node000004_Node000005" title=" " alt="" coords="215,135,215,167,210,167,210,135"/>
+</map>

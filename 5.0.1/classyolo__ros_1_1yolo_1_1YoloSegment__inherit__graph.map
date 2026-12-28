@@ -1,0 +1,5 @@
+<map id="yolo_ros::yolo::YoloSegment" name="yolo_ros::yolo::YoloSegment">
+<area shape="rect" id="Node000001" title="YOLO instance segmentation model." alt="" coords="5,79,188,105"/>
+<area shape="rect" id="Node000002" href="$classyolo__ros_1_1engine_1_1Model.html" title="Base class for a single ONNX Runtime YOLO model." alt="" coords="19,5,174,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="99,46,99,79,94,79,94,46"/>
+</map>

@@ -1,0 +1,59 @@
+<map id="yolo_ros/include/yolo_ros/plugin/topic_registry.hpp" name="yolo_ros/include/yolo_ros/plugin/topic_registry.hpp">
+<area shape="rect" id="Node000001" title="Deduplicating bridge between blackboard channels and ROS topics." alt="" coords="731,5,921,46"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="131,271,196,297"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="731,33,553,40,345,53,162,72,99,83,63,96,32,123,13,154,9,170,9,186,13,204,23,222,42,242,65,257,117,274,115,279,63,262,38,246,19,225,8,206,3,187,3,169,8,152,28,120,61,92,98,78,162,66,344,48,552,35,731,27"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="86,190,163,216"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="748,49,179,191,178,186,747,44"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="990,102,1036,127"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="870,44,977,94,975,98,867,49"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="219,271,286,297"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="731,32,585,38,415,50,256,69,192,81,144,96,94,120,51,149,37,166,30,183,31,201,41,221,205,267,203,273,38,225,26,203,25,182,33,163,47,145,91,116,142,92,191,76,256,63,415,44,585,33,731,27"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="887,190,941,216"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="825,47,824,88,827,112,835,133,855,159,879,179,876,183,851,163,830,136,822,113,819,89,820,46"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="964,190,1040,216"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="835,45,854,88,868,112,885,133,920,160,958,181,955,186,917,165,882,137,864,115,849,91,830,48"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="1064,190,1130,216"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="843,45,883,88,936,132,966,150,992,160,1052,180,1055,181,1053,186,1050,185,990,165,964,155,933,137,879,92,839,48"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="324,271,376,297"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="731,34,562,48,463,60,363,76,269,95,185,120,119,149,94,166,76,184,31,246,30,250,32,252,49,253,138,249,209,254,299,269,310,271,309,276,298,274,208,259,138,255,49,258,29,257,25,252,26,244,72,181,91,162,116,145,183,115,267,90,363,70,463,55,561,43,731,29"/>
+<area shape="rect" id="Node000010" title=" " alt="" coords="1153,190,1211,216"/>
+<area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="860,44,930,92,954,114,979,132,1023,151,1059,159,1097,166,1143,180,1146,181,1144,186,1141,185,1095,171,1058,164,1021,156,977,137,951,118,927,96,857,49"/>
+<area shape="rect" id="Node000011" title=" " alt="" coords="1060,102,1165,127"/>
+<area shape="poly" id="edge10_Node000001_Node000011" title=" " alt="" coords="892,44,1059,94,1057,99,891,49"/>
+<area shape="rect" id="Node000012" title=" " alt="" coords="1189,94,1351,135"/>
+<area shape="poly" id="edge11_Node000001_Node000012" title=" " alt="" coords="922,42,1174,91,1173,96,921,47"/>
+<area shape="rect" id="Node000013" href="$blackboard_8hpp.html" title="Typed publish/subscribe bus shared by plugins." alt="" coords="627,94,764,135"/>
+<area shape="poly" id="edge12_Node000001_Node000013" title=" " alt="" coords="798,49,739,87,736,83,795,44"/>
+<area shape="poly" id="edge15_Node000013_Node000002" title=" " alt="" coords="627,117,551,121,461,131,365,151,318,166,274,185,247,201,223,221,184,261,180,257,219,217,244,197,272,180,317,161,364,146,460,126,551,115,627,112"/>
+<area shape="poly" id="edge17_Node000013_Node000003" title=" " alt="" coords="627,123,426,144,304,162,183,185,173,188,172,183,181,180,303,156,426,138,626,118"/>
+<area shape="poly" id="edge18_Node000013_Node000005" title=" " alt="" coords="627,124,545,132,454,145,371,162,339,173,316,185,298,200,284,219,264,258,259,256,279,216,294,197,313,180,337,168,370,157,453,140,544,127,627,118"/>
+<area shape="poly" id="edge21_Node000013_Node000006" title=" " alt="" coords="748,133,870,180,874,182,872,187,868,185,746,138"/>
+<area shape="poly" id="edge22_Node000013_Node000007" title=" " alt="" coords="764,129,855,151,954,180,959,182,957,187,952,185,853,157,763,134"/>
+<area shape="poly" id="edge23_Node000013_Node000008" title=" " alt="" coords="764,122,899,144,976,160,1052,180,1058,182,1056,187,1051,185,975,165,898,149,764,127"/>
+<area shape="poly" id="edge25_Node000013_Node000010" title=" " alt="" coords="764,117,938,136,1041,154,1143,180,1147,181,1145,186,1141,185,1040,160,937,141,764,122"/>
+<area shape="rect" id="Node000014" title=" " alt="" coords="649,271,710,297"/>
+<area shape="poly" id="edge13_Node000013_Node000014" title=" " alt="" coords="710,134,726,175,729,200,726,224,716,244,704,261,700,258,712,241,721,223,724,200,721,177,705,136"/>
+<area shape="rect" id="Node000015" title=" " alt="" coords="734,271,859,297"/>
+<area shape="poly" id="edge14_Node000013_Node000015" title=" " alt="" coords="713,134,746,181,787,256,782,259,741,184,708,137"/>
+<area shape="rect" id="Node000016" title=" " alt="" coords="884,271,944,297"/>
+<area shape="poly" id="edge16_Node000013_Node000016" title=" " alt="" coords="723,133,888,260,885,264,719,137"/>
+<area shape="rect" id="Node000017" title=" " alt="" coords="406,271,462,297"/>
+<area shape="poly" id="edge19_Node000013_Node000017" title=" " alt="" coords="627,121,545,127,456,138,377,157,348,170,329,184,324,194,322,202,330,222,342,238,357,250,393,269,390,273,355,255,338,241,325,225,317,203,319,192,325,181,346,165,376,152,455,133,545,121,627,115"/>
+<area shape="rect" id="Node000018" title=" " alt="" coords="339,190,417,216"/>
+<area shape="poly" id="edge20_Node000013_Node000018" title=" " alt="" coords="627,133,533,156,429,185,423,187,422,182,428,180,532,151,626,128"/>
+<area shape="rect" id="Node000019" title=" " alt="" coords="440,190,551,216"/>
+<area shape="poly" id="edge24_Node000013_Node000019" title=" " alt="" coords="651,138,538,186,536,181,649,133"/>
+<area shape="rect" id="Node000020" href="$channel_8hpp.html" title="Per&#45;consumer queues used by the Blackboard." alt="" coords="575,183,712,223"/>
+<area shape="poly" id="edge26_Node000013_Node000020" title=" " alt="" coords="686,137,665,171,661,168,681,134"/>
+<area shape="poly" id="edge29_Node000020_Node000002" title=" " alt="" coords="575,223,563,226,465,241,388,249,310,258,211,274,210,268,310,252,387,244,465,236,562,221,574,218"/>
+<area shape="poly" id="edge33_Node000020_Node000005" title=" " alt="" coords="575,223,563,226,302,276,301,271,562,221,574,218"/>
+<area shape="poly" id="edge35_Node000020_Node000009" title=" " alt="" coords="575,225,392,274,390,269,574,220"/>
+<area shape="poly" id="edge27_Node000020_Node000014" title=" " alt="" coords="655,223,670,256,665,258,650,225"/>
+<area shape="poly" id="edge28_Node000020_Node000015" title=" " alt="" coords="683,222,761,262,759,267,680,226"/>
+<area shape="poly" id="edge30_Node000020_Node000016" title=" " alt="" coords="712,221,870,267,868,272,710,227"/>
+<area shape="poly" id="edge34_Node000020_Node000017" title=" " alt="" coords="592,226,478,269,476,264,590,221"/>
+<area shape="rect" id="Node000021" title=" " alt="" coords="569,271,625,297"/>
+<area shape="poly" id="edge31_Node000020_Node000021" title=" " alt="" coords="634,225,614,259,609,256,630,222"/>
+<area shape="rect" id="Node000022" title=" " alt="" coords="489,271,545,297"/>
+<area shape="poly" id="edge32_Node000020_Node000022" title=" " alt="" coords="613,226,551,265,548,260,611,221"/>
+</map>

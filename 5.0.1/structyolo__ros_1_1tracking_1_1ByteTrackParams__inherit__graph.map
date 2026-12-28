@@ -1,0 +1,5 @@
+<map id="yolo_ros::tracking::ByteTrackParams" name="yolo_ros::tracking::ByteTrackParams">
+<area shape="rect" id="Node000001" title="ByteTrack configuration." alt="" coords="5,94,137,135"/>
+<area shape="rect" id="Node000002" href="$structyolo__ros_1_1tracking_1_1TrackerParams.html" title="Base tracker configuration." alt="" coords="10,5,132,46"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="74,62,74,94,68,94,68,62"/>
+</map>

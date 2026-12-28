@@ -1,0 +1,13 @@
+<map id="yolo_ros::depth::BoxTemporalFilter" name="yolo_ros::depth::BoxTemporalFilter">
+<area shape="rect" id="Node000001" title="Exponential moving average over 3D box centre, size and orientation, keyed by track id." alt="" coords="778,34,967,74"/>
+<area shape="rect" id="Node000002" href="$structyolo__ros_1_1depth_1_1FilterParams.html" title="Temporal&#45;filter options." alt="" coords="480,5,668,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="683,29,777,40,777,45,683,34"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="476,55,672,126"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="687,74,777,63,778,68,687,79"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="234,47,311,72"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="327,62,477,78,476,83,326,68"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="5,39,129,80"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="144,57,233,57,233,62,144,62"/>
+<area shape="rect" id="Node000006" href="$structyolo__ros_1_1depth_1_1BoxTemporalFilter_1_1State.html" title=" " alt="" coords="178,96,367,137"/>
+<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="382,116,452,112,475,109,476,114,453,117,383,121"/>
+</map>

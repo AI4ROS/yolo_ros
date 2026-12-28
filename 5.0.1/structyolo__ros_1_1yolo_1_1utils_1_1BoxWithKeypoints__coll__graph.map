@@ -1,0 +1,9 @@
+<map id="yolo_ros::yolo::utils::BoxWithKeypoints" name="yolo_ros::yolo::utils::BoxWithKeypoints">
+<area shape="rect" id="Node000001" title="A Box carrying the pose keypoints of one person." alt="" coords="39,229,171,269"/>
+<area shape="rect" id="Node000002" href="$structyolo__ros_1_1yolo_1_1utils_1_1Box.html" title="Axis&#45;aligned detection box in original&#45;image pixel coordinates (top&#45;left x1/y1, bottom&#45;right x2/y2),..." alt="" coords="5,124,162,150"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="91,165,104,228,98,229,86,166"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="186,117,333,158"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="221,169,134,231,131,226,218,165"/>
+<area shape="rect" id="Node000004" href="$structyolo__ros_1_1yolo_1_1utils_1_1Keypoint.html" title="A single 2D pose keypoint in image coordinates." alt="" coords="195,5,324,46"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="262,61,262,117,257,117,257,61"/>
+</map>

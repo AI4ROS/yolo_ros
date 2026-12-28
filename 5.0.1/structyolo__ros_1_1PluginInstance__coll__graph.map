@@ -1,0 +1,13 @@
+<map id="yolo_ros::PluginInstance" name="yolo_ros::PluginInstance">
+<area shape="rect" id="Node000001" title="One loaded plugin instance." alt="" coords="126,249,288,275"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="31,124,108,150"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="94,159,163,223,192,246,189,250,160,227,91,163"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="5,5,129,46"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="71,62,72,124,67,124,65,62"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="137,117,277,158"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="210,173,210,248,204,248,204,173"/>
+<area shape="rect" id="Node000005" href="$classyolo__ros_1_1Plugin.html" title="Base class for every YoloNode plugin." alt="" coords="153,13,264,38"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="211,54,210,117,205,116,205,54"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="301,124,382,150"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="322,163,257,227,226,251,223,246,253,223,319,160"/>
+</map>

@@ -1,0 +1,7 @@
+<map id="yolo_ros/include/yolo_ros/engine/input_shape.hpp" name="yolo_ros/include/yolo_ros/engine/input_shape.hpp">
+<area shape="rect" id="Node000001" title="Resolution of the network input size from the ONNX graph shape." alt="" coords="5,5,192,46"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="27,94,87,120"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="91,48,73,81,68,79,86,45"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="111,94,168,120"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="111,45,129,79,124,81,106,48"/>
+</map>

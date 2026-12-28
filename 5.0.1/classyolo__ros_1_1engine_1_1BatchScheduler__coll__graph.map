@@ -1,0 +1,9 @@
+<map id="yolo_ros::engine::BatchScheduler&lt; T &gt;" name="yolo_ros::engine::BatchScheduler&lt; T &gt;">
+<area shape="rect" id="Node000001" title="Collects the latest frame per camera and runs a callback on a batch." alt="" coords="76,102,318,128"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,5,133,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="97,38,147,76,181,99,178,104,144,80,94,43"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="157,5,237,31"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="200,46,200,101,194,101,194,46"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="262,5,343,31"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="287,45,255,80,221,104,218,99,251,76,283,42"/>
+</map>

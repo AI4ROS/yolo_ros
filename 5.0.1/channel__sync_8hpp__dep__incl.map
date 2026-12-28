@@ -1,0 +1,9 @@
+<map id="yolo_ros/include/yolo_ros/blackboard/channel_sync.hpp" name="yolo_ros/include/yolo_ros/blackboard/channel_sync.hpp">
+<area shape="rect" id="Node000001" title="Approximate&#45;time synchronization over blackboard channels." alt="" coords="219,5,382,61"/>
+<area shape="rect" id="Node000002" href="$debug__plugin_8hpp.html" title="Draws detections onto images and publishes RViz markers." alt="" coords="5,116,201,157"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="235,71,142,118,140,114,233,66"/>
+<area shape="rect" id="Node000003" href="$detect__3d__plugin_8hpp.html" title="Lifts 2D detections and keypoints into 3D using depth + tf2." alt="" coords="224,109,376,165"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="303,77,303,108,298,108,298,77"/>
+<area shape="rect" id="Node000004" href="$tracking__plugin_8hpp.html" title="Multi&#45;object tracking over synchronized camera frames + detections." alt="" coords="400,109,542,165"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="360,67,426,106,424,111,358,72"/>
+</map>

@@ -1,0 +1,35 @@
+<map id="yolo_ros/include/yolo_ros/tracking/bot_sort.hpp" name="yolo_ros/include/yolo_ros/tracking/bot_sort.hpp">
+<area shape="rect" id="Node000001" title="BoT&#45;SORT tracker (XYWH Kalman filter + camera&#45;motion compensation, plus an optional ReID appearance b..." alt="" coords="289,5,461,46"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,190,73,216"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="289,34,216,42,140,54,75,72,51,83,36,96,27,114,24,134,31,175,26,176,19,134,21,112,32,92,49,78,73,67,139,48,215,36,288,29"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="119,190,172,216"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="355,48,246,137,179,184,176,179,243,133,351,44"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="526,190,584,216"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="444,44,483,64,518,92,532,111,542,133,554,174,549,175,537,135,527,114,514,96,480,68,442,49"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="196,190,319,216"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="364,48,276,179,272,176,360,45"/>
+<area shape="rect" id="Node000006" href="$strack_8hpp.html" title="Single&#45;object track (STrack) with Kalman state and lifecycle bookkeeping for the ByteTrack implementa..." alt="" coords="630,102,813,127"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="455,44,659,95,658,100,453,49"/>
+<area shape="rect" id="Node000008" href="$kalman__filter_8hpp.html" title="Kalman filters for the trackers: a common 8&#45;dimensional constant&#45;velocity filter interface plus the X..." alt="" coords="608,183,755,223"/>
+<area shape="poly" id="edge21_Node000001_Node000008" title=" " alt="" coords="440,44,494,65,548,92,605,131,652,170,649,174,602,135,546,96,492,70,438,49"/>
+<area shape="rect" id="Node000010" href="$tracker_8hpp.html" title="Tracker&#45;agnostic interface: detection input, tracked&#45;object output, base configuration and the create..." alt="" coords="45,102,233,127"/>
+<area shape="poly" id="edge11_Node000001_Node000010" title=" " alt="" coords="322,49,187,98,185,93,321,44"/>
+<area shape="rect" id="Node000011" href="$camera__motion_8hpp.html" title="Global camera&#45;motion estimation for BoT&#45;SORT (sparse optical flow, ORB and ECC), ported from the BoT&#45;..." alt="" coords="357,94,505,135"/>
+<area shape="poly" id="edge15_Node000001_Node000011" title=" " alt="" coords="390,45,412,79,408,82,385,48"/>
+<area shape="poly" id="edge7_Node000006_Node000004" title=" " alt="" coords="699,130,593,185,591,180,697,125"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="749,271,798,297"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="735,126,753,150,770,182,777,220,778,256,773,256,772,221,764,184,749,153,730,129"/>
+<area shape="poly" id="edge8_Node000006_Node000008" title=" " alt="" coords="719,129,699,170,695,168,714,126"/>
+<area shape="poly" id="edge9_Node000008_Node000007" title=" " alt="" coords="706,222,750,259,746,263,703,226"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="656,271,707,297"/>
+<area shape="poly" id="edge10_Node000008_Node000009" title=" " alt="" coords="684,224,684,256,679,256,679,224"/>
+<area shape="poly" id="edge12_Node000010_Node000002" title=" " alt="" coords="127,130,66,182,63,178,123,126"/>
+<area shape="poly" id="edge13_Node000010_Node000003" title=" " alt="" coords="143,127,146,175,141,175,137,128"/>
+<area shape="poly" id="edge14_Node000010_Node000004" title=" " alt="" coords="233,123,368,144,443,160,516,180,519,181,517,186,514,185,442,165,367,149,233,128"/>
+<area shape="poly" id="edge16_Node000011_Node000003" title=" " alt="" coords="358,134,274,156,185,185,183,186,181,181,183,180,273,151,356,129"/>
+<area shape="poly" id="edge17_Node000011_Node000004" title=" " alt="" coords="461,133,527,179,524,183,458,137"/>
+<area shape="poly" id="edge18_Node000011_Node000005" title=" " alt="" coords="393,138,296,185,294,181,390,133"/>
+<area shape="poly" id="edge20_Node000011_Node000008" title=" " alt="" coords="489,133,611,175,609,180,487,138"/>
+<area shape="rect" id="Node000012" title=" " alt="" coords="343,190,503,216"/>
+<area shape="poly" id="edge19_Node000011_Node000012" title=" " alt="" coords="432,135,428,175,423,175,427,135"/>
+</map>

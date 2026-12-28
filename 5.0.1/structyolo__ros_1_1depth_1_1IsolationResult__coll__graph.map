@@ -1,0 +1,5 @@
+<map id="yolo_ros::depth::IsolationResult" name="yolo_ros::depth::IsolationResult">
+<area shape="rect" id="Node000001" title="Per&#45;point isolation weights and the resulting gate state." alt="" coords="5,102,168,143"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="16,5,157,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="89,46,89,102,84,102,84,46"/>
+</map>
