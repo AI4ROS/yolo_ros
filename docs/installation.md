@@ -2,6 +2,8 @@
 
 The node builds as a standard ROS 2 `colcon` workspace. ONNX Runtime 1.20.0 is downloaded automatically by `yolo_onnxruntime_vendor` at configure time — the Linux CPU tarball by default, the Linux GPU tarball with `-DONNX_GPU=ON`, and the macOS tarball on Apple hosts — so the runtime is not something you install by hand. The macOS package includes the CoreML execution provider, so no source build is needed: select it with `provider: coreml` (see [CoreML provider parameters](parameters.md#coreml-provider-parameters-provider-coreml)). A source build with `--ep coreml` remains available for custom versions or offline installs (see the [build guide](build.md#coreml-macos-onnx-runtime-build)).
 
+All workspace builds enable position-independent code (`-DCMAKE_POSITION_INDEPENDENT_CODE=ON`) because the static `huggingface_hub_cpp` library is linked into the shared `yolo_ros` libraries.
+
 Prerequisites and checkout, common to every backend:
 
 ```shell
@@ -21,7 +23,7 @@ rosdep install --from-paths src --ignore-src -r -y
 ## CPU (x64, arm64 and aarch64)
 
 ```shell
-colcon build --symlink-install
+colcon build --symlink-install --cmake-args -DCMAKE_POSITION_INDEPENDENT_CODE=ON
 source install/setup.bash
 ```
 
@@ -30,7 +32,7 @@ source install/setup.bash
 ## CoreML (macOS)
 
 ```shell
-colcon build --symlink-install
+colcon build --symlink-install --cmake-args -DCMAKE_POSITION_INDEPENDENT_CODE=ON
 source install/setup.bash
 ```
 
@@ -53,7 +55,7 @@ The vendor package detects the CUDA major and downloads the matching ONNX Runtim
 # override the detected release, --dry-run to preview).
 sudo yolo_onnxruntime_vendor/scripts/install_gpu_deps.sh
 
-colcon build --symlink-install --cmake-args -DONNX_GPU=ON
+colcon build --symlink-install --cmake-args -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DONNX_GPU=ON
 source install/setup.bash
 ```
 
@@ -89,7 +91,8 @@ sudo apt install qairt-libs qairt-dsp-binaries qairt-headers
 
 yolo_onnxruntime_vendor/scripts/build_ort_from_source.sh 1.28.0 --ep qnn --qnn-home /usr
 colcon build --symlink-install \
-    --cmake-args -DONNXRUNTIME_ROOT=$PWD/src/yolo_ros/yolo_onnxruntime_vendor/ort-1.28.0
+    --cmake-args -DCMAKE_POSITION_INDEPENDENT_CODE=ON \
+    -DONNXRUNTIME_ROOT=$PWD/src/yolo_ros/yolo_onnxruntime_vendor/ort-1.28.0
 ```
 
 Then export a QNN model with Ultralytics (`model.export(format="qnn", name="iq-8275")`) and launch the Hexagon NPU preset (`config/yolo_qnn.yaml`) — see the [QNN model guide](models.md#qualcomm-qnn-hexagon-npu).

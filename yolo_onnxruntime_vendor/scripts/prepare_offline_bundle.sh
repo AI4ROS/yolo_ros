@@ -375,6 +375,7 @@ This bundle ${REDUCED_OPS_NOTE}.
      # dependency fetches local, so no FETCHCONTENT_FULLY_DISCONNECTED here (it
      # would skip extracting those local archives).
      colcon build --symlink-install --base-paths src --cmake-args \\
+         -DCMAKE_POSITION_INDEPENDENT_CODE=ON \\
          -DONNXRUNTIME_ROOT=\$(pwd)/src/${REPO_NAME}/yolo_onnxruntime_vendor/ort-${ORT_VERSION}
      source install/setup.bash
      ros2 launch yolo_bringup yolo.launch.py \\

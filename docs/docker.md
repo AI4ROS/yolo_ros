@@ -4,8 +4,8 @@ This guide covers the CPU and GPU images and the NVIDIA runtime in detail.
 
 Two Dockerfiles are provided:
 
-- `Dockerfile` — CPU image (plain `colcon build`; only the ONNX Runtime CPU execution provider).
-- `Dockerfile.gpu` — GPU image built on `nvidia/cuda:12.6.3-cudnn-runtime-ubuntu22.04` with `colcon build --cmake-args -DONNX_GPU=ON`, which enables the CUDA and TensorRT execution providers. Only jammy-based ROS 2 distros (`humble`, `iron`) are supported; overriding `CUDA_VERSION` also requires a matching `TENSORRT_VERSION` build argument.
+- `Dockerfile` — CPU image (built with `colcon build --cmake-args -DCMAKE_POSITION_INDEPENDENT_CODE=ON`; only the ONNX Runtime CPU execution provider).
+- `Dockerfile.gpu` — GPU image built on `nvidia/cuda:12.6.3-cudnn-runtime-ubuntu22.04` with `colcon build --cmake-args -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DONNX_GPU=ON`, which enables the CUDA and TensorRT execution providers. Only jammy-based ROS 2 distros (`humble`, `iron`) are supported; overriding `CUDA_VERSION` also requires a matching `TENSORRT_VERSION` build argument.
 
 ## CPU image
 

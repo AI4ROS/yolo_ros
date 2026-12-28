@@ -788,4 +788,4 @@ done
 } > "${STAMP}"
 
 echo "ONNX Runtime ${ORT_VERSION} installed to ${OUT_DIR}"
-echo "Consume it with: colcon build --cmake-args -DONNXRUNTIME_ROOT=${OUT_DIR}"
+echo "Consume it with: colcon build --cmake-args -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DONNXRUNTIME_ROOT=${OUT_DIR}"
