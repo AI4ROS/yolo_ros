@@ -28,6 +28,7 @@
   <depend>geometry_msgs</depend>
   <depend>yolo_onnxruntime_vendor</depend>
   <depend>huggingface_hub_cpp</depend>
+  <depend>libcurl-dev</depend>
 
   <!-- Foxy's pluginlib/class_loader.hpp includes boost/shared_ptr.hpp. -->
   <depend condition="$ROS_DISTRO == 'foxy'">libboost-dev</depend>
