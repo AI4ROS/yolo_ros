@@ -80,7 +80,7 @@ SHELL ["/bin/bash", "-c"]
 # vendor package downloads the prebuilt onnxruntime-*-gpu tarball at configure
 # time, so this step needs network access.
 WORKDIR /root/ros2_ws
-RUN source /opt/ros/${ROS_DISTRO}/setup.bash && colcon build --symlink-install --cmake-args -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DONNX_GPU=ON
+RUN source /opt/ros/${ROS_DISTRO}/setup.bash && colcon build --symlink-install --cmake-args -DONNX_GPU=ON
 
 # Source the ROS 2 setup file
 RUN echo "source /root/ros2_ws/install/setup.bash" >> ~/.bashrc

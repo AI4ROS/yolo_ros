@@ -29,13 +29,13 @@ git clone https://github.com/ai4ros/yolo_ros.git
 cd ~/ros2_ws
 vcs import src < src/yolo_ros/dependencies.repos
 rosdep install --from-paths src --ignore-src -r -y
-colcon build --symlink-install --cmake-args -DCMAKE_POSITION_INDEPENDENT_CODE=ON
+colcon build --symlink-install
 source install/setup.bash
 
 ros2 launch yolo_bringup yolo.launch.py
 ```
 
-`yolo_onnxruntime_vendor` downloads ONNX Runtime 1.20.0 automatically at configure time (CPU by default, GPU with `-DONNX_GPU=ON`, macOS with CoreML). The build enables position-independent code (`-DCMAKE_POSITION_INDEPENDENT_CODE=ON`) because the static `huggingface_hub_cpp` library is linked into the shared YOLO libraries. For CUDA, TensorRT, CoreML or QNN details, see the [installation guide](docs/installation.md).
+`yolo_onnxruntime_vendor` downloads ONNX Runtime 1.20.0 automatically at configure time (CPU by default, GPU with `-DONNX_GPU=ON`, macOS with CoreML). For CUDA, TensorRT, CoreML or QNN details, see the [installation guide](docs/installation.md).
 
 ## Documentation
 

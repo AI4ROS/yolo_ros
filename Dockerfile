@@ -35,7 +35,7 @@ SHELL ["/bin/bash", "-c"]
 
 # Build the workspace
 WORKDIR /root/ros2_ws
-RUN source /opt/ros/${ROS_DISTRO}/setup.bash && colcon build --cmake-args -DCMAKE_POSITION_INDEPENDENT_CODE=ON
+RUN source /opt/ros/${ROS_DISTRO}/setup.bash && colcon build
 
 # Source the ROS 2 setup file
 RUN echo "source /root/ros2_ws/install/setup.bash" >> ~/.bashrc

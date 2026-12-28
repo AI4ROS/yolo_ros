@@ -201,7 +201,6 @@ CUDA 10 is the legacy path: ONNX Runtime 1.6.0 with CUDA + TensorRT 7.1 on aarch
 yolo_onnxruntime_vendor/scripts/build_ort_from_source.sh 1.20.0 --ep cpu
 
 colcon build --symlink-install --cmake-args \
-    -DCMAKE_POSITION_INDEPENDENT_CODE=ON \
     -DONNXRUNTIME_ROOT=$PWD/src/yolo_ros/yolo_onnxruntime_vendor/ort-1.20.0
 ```
 
@@ -230,8 +229,7 @@ yolo_onnxruntime_vendor/scripts/build_ort_from_source.sh 1.28.0 --ep qnn --qnn-h
 
 # colcon (workspace root)
 colcon build --symlink-install \
-  --cmake-args -DCMAKE_POSITION_INDEPENDENT_CODE=ON \
-  -DONNXRUNTIME_ROOT=$PWD/src/yolo_ros/yolo_onnxruntime_vendor/ort-1.28.0
+  --cmake-args -DONNXRUNTIME_ROOT=$PWD/src/yolo_ros/yolo_onnxruntime_vendor/ort-1.28.0
 ```
 
 Version notes:
@@ -248,7 +246,7 @@ For exporting the QNN model and running it with the VENTUNO Q preset, see the [Q
 The CoreML execution provider is **macOS-only**. The official macOS ONNX Runtime tarballs (`onnxruntime-osx-arm64-<version>.tgz` and `onnxruntime-osx-x86_64-<version>.tgz`) already include it, and `yolo_onnxruntime_vendor` downloads the matching package automatically, so the normal macOS build needs no source build:
 
 ```bash
-colcon build --symlink-install --cmake-args -DCMAKE_POSITION_INDEPENDENT_CODE=ON
+colcon build --symlink-install
 source install/setup.bash
 ```
 
@@ -260,8 +258,7 @@ yolo_onnxruntime_vendor/scripts/build_ort_from_source.sh 1.20.0 --ep coreml
 
 # colcon (workspace root)
 colcon build --symlink-install \
-  --cmake-args -DCMAKE_POSITION_INDEPENDENT_CODE=ON \
-  -DONNXRUNTIME_ROOT=$PWD/src/yolo_ros/yolo_onnxruntime_vendor/ort-1.20.0
+  --cmake-args -DONNXRUNTIME_ROOT=$PWD/src/yolo_ros/yolo_onnxruntime_vendor/ort-1.20.0
 ```
 
 The script maps `arm64` to `aarch64`, uses the `build/MacOS/Release` output, copies `coreml_provider_factory.h`, and creates the `libonnxruntime.so` symlink the vendor package expects. It also disables warnings-as-errors for newer Apple Clang releases and forces the vendored protobuf/onnx/utf8_range/nlohmann_json versions, because Homebrew's newer versions are ABI-incompatible with ONNX Runtime 1.20.
@@ -330,7 +327,6 @@ Link the built ONNX Runtime into the colcon build with `-DONNXRUNTIME_ROOT` (it 
 
 ```shell
 colcon build --symlink-install --cmake-args \
-    -DCMAKE_POSITION_INDEPENDENT_CODE=ON \
     -DONNXRUNTIME_ROOT=$PWD/src/yolo_ros/yolo_onnxruntime_vendor/ort-1.20.0
 ```
 
@@ -341,6 +337,6 @@ colcon build --symlink-install --cmake-args \
 Rebuild just the package (select `yolo_msgs` first if the messages changed — it must build before `yolo_ros`, and keep `-DONNX_GPU=ON` for a GPU build):
 
 ```shell
-colcon build --symlink-install --cmake-args -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DONNX_GPU=ON --packages-select yolo_msgs
-colcon build --symlink-install --cmake-args -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DONNX_GPU=ON --packages-select yolo_ros
+colcon build --symlink-install --cmake-args -DONNX_GPU=ON --packages-select yolo_msgs
+colcon build --symlink-install --cmake-args -DONNX_GPU=ON --packages-select yolo_ros
 ```

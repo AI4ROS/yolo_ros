@@ -18,7 +18,6 @@ jobs:
           export DEBIAN_FRONTEND=noninteractive
           apt-get update
           apt-get -y upgrade
-          apt-get install -y --no-install-recommends curl libcurl4-openssl-dev
       - name: Checkout code
         uses: actions/checkout@v4
       - name: Build and Test
@@ -31,9 +30,6 @@ jobs:
           coverage-result: false
           colcon-defaults: |
             {
-              "build": {
-                "cmake-args": ["-DCMAKE_POSITION_INDEPENDENT_CODE=ON"]
-              },
               "test": {
                 "parallel-workers" : 1
               }
