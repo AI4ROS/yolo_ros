@@ -28,7 +28,7 @@
 #                      Python with the onnx package is available
 #   - onnxruntime/mirror/  pre-downloaded CMake dependency archives (>= 1.16)
 #   - models/          the opset-12 ONNX models for the pipeline
-#   - huggingface-hub-cpp/  source for yolo_hfhub_vendor's FetchContent
+#   - huggingface-hub-cpp/  source for the huggingface_hub_cpp colcon package
 #   - tools/           a prebuilt aarch64 CMake and the vendor scripts
 #
 # Usage: scripts/prepare_offline_bundle.sh <ort_version> [output_dir]
@@ -118,8 +118,8 @@ esac
 MODELS_DIR="${MODELS_DIR:-${HOME}/models}"
 MODELS="${MODELS:-yolo26m.onnx}"
 ORT_GIT_URL="https://github.com/microsoft/onnxruntime"
-HFHUB_GIT_URL="https://github.com/agonzc34/huggingface-hub-cpp"
-HFHUB_TAG="1.1.5"
+HFHUB_GIT_URL="https://github.com/AI4ROS/huggingface-hub-cpp"
+HFHUB_TAG="1.1.6"
 # Kitware prebuilt aarch64 CMake bundled for the robot (needs only glibc 2.17).
 CMAKE_VERSION="${CMAKE_VERSION:-3.26.6}"
 
@@ -317,21 +317,22 @@ echo "==> Bundling vendor scripts..."
 mkdir -p "${OUT_DIR}/tools/scripts"
 cp -v "${SCRIPT_DIR}"/*.sh "${OUT_DIR}/tools/scripts/"
 
-# yolo_hfhub_vendor pulls huggingface-hub-cpp with CMake FetchContent at
-# configure time, which needs network. Bundle the source and let the robot build
-# pass -DFETCHCONTENT_SOURCE_DIR_YOLO_HFHUB=<this dir>.
+# The huggingface_hub_cpp package is normally imported from dependencies.repos
+# and built by colcon. Bundle its source as well so the robot can build it
+# offline if the workspace checkout does not already include it.
 echo "==> Bundling huggingface-hub-cpp (${HFHUB_TAG})..."
 git clone --depth 1 -b "${HFHUB_TAG}" "${HFHUB_GIT_URL}" \
   "${OUT_DIR}/huggingface-hub-cpp"
 rm -rf "${OUT_DIR}/huggingface-hub-cpp/.git"
 
-# The ONNX Runtime source tree and the fetched library contain setup.py /
-# CMakeLists.txt, which colcon would otherwise treat as workspace packages if the
-# bundle is extracted inside a colcon workspace. Mark them so colcon skips them.
+# The ONNX Runtime source tree contains setup.py / CMakeLists.txt files, which
+# colcon would otherwise treat as workspace packages if the bundle is extracted
+# inside a colcon workspace. Mark the bundle root and the ONNX Runtime tree so
+# colcon skips them. The bundled huggingface-hub-cpp checkout is left unmarked
+# so it can be copied into src/ and built as a colcon package offline.
 echo "==> Marking the bundle with COLCON_IGNORE..."
 touch "${OUT_DIR}/COLCON_IGNORE" \
-  "${OUT_DIR}/onnxruntime/COLCON_IGNORE" \
-  "${OUT_DIR}/huggingface-hub-cpp/COLCON_IGNORE"
+  "${OUT_DIR}/onnxruntime/COLCON_IGNORE"
 
 BUNDLE="${OUT_DIR}.tar.gz"
 echo "==> Creating ${BUNDLE}..."
@@ -354,6 +355,10 @@ This bundle ${REDUCED_OPS_NOTE}.
      tar xzf ~/$(basename "${BUNDLE}") -C ~       # -> ~/${BUNDLE_NAME}
      cd ~/yr_ws
      source /opt/ros/<distro>/setup.bash
+     # Add the bundled Hugging Face Hub sources if the workspace checkout does
+     # not already include them from dependencies.repos.
+     test -d ~/yr_ws/src/huggingface_hub_cpp || \
+         cp -a ~/${BUNDLE_NAME}/huggingface-hub-cpp ~/yr_ws/src/huggingface_hub_cpp
      # ONNX Runtime 1.16+ needs CMake >= 3.26 (JetPack 6 / Ubuntu 22.04 ship 3.22).
      # Use the CMake bundled in this archive; python3-numpy is also needed.
      export PATH=~/${BUNDLE_NAME}/tools/${CMAKE_DIRNAME}/bin:\$PATH
@@ -370,8 +375,7 @@ This bundle ${REDUCED_OPS_NOTE}.
      # dependency fetches local, so no FETCHCONTENT_FULLY_DISCONNECTED here (it
      # would skip extracting those local archives).
      colcon build --symlink-install --base-paths src --cmake-args \\
-         -DONNXRUNTIME_ROOT=\$(pwd)/src/${REPO_NAME}/yolo_onnxruntime_vendor/ort-${ORT_VERSION} \\
-         -DFETCHCONTENT_SOURCE_DIR_YOLO_HFHUB=\$HOME/${BUNDLE_NAME}/huggingface-hub-cpp
+         -DONNXRUNTIME_ROOT=\$(pwd)/src/${REPO_NAME}/yolo_onnxruntime_vendor/ort-${ORT_VERSION}
      source install/setup.bash
      ros2 launch yolo_bringup yolo.launch.py \\
          model_path:=\$HOME/${BUNDLE_NAME}/models/${FIRST_MODEL}

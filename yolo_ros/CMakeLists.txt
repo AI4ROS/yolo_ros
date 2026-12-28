@@ -90,7 +90,7 @@ if(_yolo_ort_library)
   set(yolo_onnxruntime_vendor_LIBRARIES "${_yolo_ort_link_libs}")
 endif()
 
-find_package(yolo_hfhub_vendor REQUIRED)
+find_package(huggingface_hub_cpp REQUIRED)
 find_package(visualization_msgs REQUIRED)
 find_package(message_filters REQUIRED)
 find_package(tf2_ros REQUIRED)
@@ -210,7 +210,7 @@ target_link_libraries(yolo_ros_core
   ${CV_BRIDGE_TARGET}
   ament_index_cpp::ament_index_cpp
   ${yolo_onnxruntime_vendor_LIBRARIES}
-  ${yolo_hfhub_vendor_TARGETS}
+  huggingface_hub_cpp::huggingface_hub_cpp
   ${OpenCV_LIBS}
 )
 
@@ -246,7 +246,7 @@ target_link_libraries(yolo_ros_plugins
   ${yolo_msgs_TARGETS}
   ${CV_BRIDGE_TARGET}
   ${yolo_onnxruntime_vendor_LIBRARIES}
-  ${yolo_hfhub_vendor_TARGETS}
+  huggingface_hub_cpp::huggingface_hub_cpp
   ament_index_cpp::ament_index_cpp
   ${OpenCV_LIBS}
 )
@@ -282,6 +282,7 @@ ament_export_dependencies(
   geometry_msgs
   yolo_msgs
   ament_index_cpp
+  huggingface_hub_cpp
 )
 
 install(FILES
@@ -526,7 +527,7 @@ if(BUILD_TESTING)
   target_link_libraries(test_ort_compat
     ${yolo_msgs_TARGETS}
     ${yolo_onnxruntime_vendor_LIBRARIES}
-    ${yolo_hfhub_vendor_TARGETS}
+    huggingface_hub_cpp::huggingface_hub_cpp
     ${OpenCV_LIBS}
     CURL::libcurl
     JPEG::JPEG
@@ -575,7 +576,7 @@ if(BUILD_TESTING)
     ament_index_cpp::ament_index_cpp
     ${yolo_msgs_TARGETS}
     ${yolo_onnxruntime_vendor_LIBRARIES}
-    ${yolo_hfhub_vendor_TARGETS}
+    huggingface_hub_cpp::huggingface_hub_cpp
     ${OpenCV_LIBS}
     CURL::libcurl
     JPEG::JPEG
@@ -609,7 +610,7 @@ if(BUILD_TESTING)
     ament_index_cpp::ament_index_cpp
     ${yolo_msgs_TARGETS}
     ${yolo_onnxruntime_vendor_LIBRARIES}
-    ${yolo_hfhub_vendor_TARGETS}
+    huggingface_hub_cpp::huggingface_hub_cpp
     ${OpenCV_LIBS}
     CURL::libcurl
     JPEG::JPEG

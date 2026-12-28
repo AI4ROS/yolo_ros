@@ -316,14 +316,18 @@ GPU inference on an aarch64 Jetson (Xavier, Orin) needs an ONNX Runtime built wi
 - **`build_ort_from_source.sh`** — runs on the robot and builds ONNX Runtime from source into a flat `lib/` + `include/` prefix: `build_ort_from_source.sh <version> --ep cuda --cuda-arch <NN>` (Xavier `72`, Orin `87`). For CUDA 10 / JetPack 4 use `build_ort_from_source.sh 1.6.0 --ep cuda --cuda-arch 53|62|72` (Nano/TX2/Xavier): that legacy build yields CUDA + TensorRT 7.1 unless `--no-tensorrt` is passed. It reuses a previous build of the same version/EP/architecture (the reuse stamp also covers the CUDA architecture, the QNN SDK prefix and extra CMake defines) unless you pass `--rebuild`.
 - **`prepare_offline_bundle.sh`** — runs on an internet-connected host and produces a self-contained tarball for a robot with no network: the ONNX Runtime source tree with its submodules, the mirrored CMake dependency archives, the ONNX models, a bundled CMake (ONNX Runtime 1.16+ needs CMake ≥ 3.26, while JetPack 6 / Ubuntu 22.04 ship 3.22) and all the helper scripts (the CMake dependency mirror is only used by ONNX Runtime 1.16+; older releases skip it). It prints the exact copy-paste sequence for the robot when it finishes.
 
-Extract the bundle **outside** the colcon workspace — it carries `COLCON_IGNORE` markers so colcon does not treat the ONNX Runtime tree as a package. The robot build also passes `-DFETCHCONTENT_SOURCE_DIR_YOLO_HFHUB=<bundle>/huggingface-hub-cpp` so `yolo_hfhub_vendor` does not fetch `huggingface-hub-cpp` from the network.
+Extract the bundle **outside** the colcon workspace — it carries `COLCON_IGNORE` markers so colcon does not treat the ONNX Runtime tree as a package. The bundle also includes the `huggingface-hub-cpp` sources; if the workspace does not already contain `src/huggingface_hub_cpp` from `dependencies.repos`, copy the bundled checkout into the workspace before building:
+
+```shell
+# from the colcon workspace root
+cp -a $HOME/offline-bundle-1.20.0/huggingface-hub-cpp src/huggingface_hub_cpp
+```
 
 Link the built ONNX Runtime into the colcon build with `-DONNXRUNTIME_ROOT` (it overrides the prebuilt download):
 
 ```shell
 colcon build --symlink-install --cmake-args \
-    -DONNXRUNTIME_ROOT=$PWD/src/yolo_ros/yolo_onnxruntime_vendor/ort-1.20.0 \
-    -DFETCHCONTENT_SOURCE_DIR_YOLO_HFHUB=$HOME/offline-bundle-1.20.0/huggingface-hub-cpp
+    -DONNXRUNTIME_ROOT=$PWD/src/yolo_ros/yolo_onnxruntime_vendor/ort-1.20.0
 ```
 
 `prepare_offline_bundle.sh` prints the exact paths for the bundle it produced.

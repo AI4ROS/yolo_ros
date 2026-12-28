@@ -9,6 +9,10 @@ Prerequisites and checkout, common to every backend:
 cd ~/ros2_ws/src
 git clone https://github.com/mgonzs13/yolo_ros.git
 
+# Import source dependencies
+cd ~/ros2_ws
+vcs import src < src/yolo_ros/dependencies.repos
+
 # Install rosdep dependencies
 cd ~/ros2_ws
 rosdep install --from-paths src --ignore-src -r -y

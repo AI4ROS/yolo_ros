@@ -1,0 +1,5 @@
+repositories:
+  huggingface_hub_cpp:
+    type: git
+    url: https://github.com/AI4ROS/huggingface-hub-cpp.git
+    version: 1.1.6

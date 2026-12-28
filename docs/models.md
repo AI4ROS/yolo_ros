@@ -90,7 +90,7 @@ onnx.save(m, "/tmp/yolo26n-batch.onnx")
 
 ## Download a model from the Hugging Face Hub
 
-Instead of a local path, the node can fetch the model from the Hub at startup via the `yolo_hfhub_vendor` package. Set `detection.model.repo` + `detection.model.filename` in the matching `config/yolo*.yaml` section (or on the command line); both must be non-empty, and the download is used in place of `detection.model.path` (a failed download logs an error and falls back to `detection.model.path`). The file is cached under `~/.cache/huggingface/hub` by default (override with the optional `detection.model.cache_dir` param) and reused unless `detection.model.force_download: true`:
+Instead of a local path, the node can fetch the model from the Hub at startup via the external `huggingface_hub_cpp` package. Set `detection.model.repo` + `detection.model.filename` in the matching `config/yolo*.yaml` section (or on the command line); both must be non-empty, and the download is used in place of `detection.model.path` (a failed download logs an error and falls back to `detection.model.path`). The file is cached under `~/.cache/huggingface/hub` by default (override with the optional `detection.model.cache_dir` param) and reused unless `detection.model.force_download: true`:
 
 ```yaml
 /yolo/yolo_node:
@@ -108,7 +108,7 @@ Instead of a local path, the node can fetch the model from the Hub at startup vi
         force_download: false
 ```
 
-Or on the command line: `ros2 launch yolo_bringup yolo.launch.py model_repo:=unileon-robotics/YOLO26-ONNX model_filename:=yolo26s.onnx`. The Hub client and its libcurl dependency are pulled in by `yolo_hfhub_vendor` (installed with the `rosdep install` step in the [installation guide](installation.md)); this path is only used when `detection.model.repo`/`detection.model.filename` are set. The node logs the model source as `[huggingface]` (with repo/filename) or `[local]` (with the path) so the two are easy to tell apart.
+Or on the command line: `ros2 launch yolo_bringup yolo.launch.py model_repo:=unileon-robotics/YOLO26-ONNX model_filename:=yolo26s.onnx`. The Hub client (`huggingface_hub_cpp`) is imported from `dependencies.repos` and its libcurl dependency is installed with the `rosdep install` step in the [installation guide](installation.md); this path is only used when `detection.model.repo`/`detection.model.filename` are set. The node logs the model source as `[huggingface]` (with repo/filename) or `[local]` (with the path) so the two are easy to tell apart.
 
 The shipped `config/yolo*.yaml` files already default to the [`unileon-robotics/YOLO26-ONNX`](https://huggingface.co/unileon-robotics/YOLO26-ONNX) mirror — ONNX exports of the [`Ultralytics/YOLO26`](https://huggingface.co/Ultralytics/YOLO26) checkpoints (25 files: `yolo26{n,s,m,l,x}` for detect / `-seg` / `-pose` / `-obb` / `-cls`, exported with `imgsz=640 opset=12`). The same 25 models are also available batch-only dynamic under `dynamic/`, used by multi-camera pipelines whose detector `cameras` list selects several cameras. The first launch per model downloads it (so it needs network access) and caches it; clear `detection.model.repo` to fall back to the local `detection.model.path`, or pass `model_path:=<path>` for a local file.
 

@@ -9,12 +9,16 @@ RUN apt update && apt install -y --no-install-recommends \
     build-essential \
     python3-rosdep \
     python3-colcon-common-extensions \
+    python3-vcstool \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
 # Create ros2_ws and copy files
 WORKDIR /root/ros2_ws
 COPY . /root/ros2_ws/src
+
+# Import source dependencies
+RUN vcs import src < src/dependencies.repos
 
 # Install ROS dependencies
 RUN rosdep init && rosdep update --include-eol-distros
